@@ -93,7 +93,7 @@ LightmapSettings:
     m_ExportTrainingData: 0
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
-  m_LightingDataAsset: {fileID: 112000002, guid: 40f69788f77633f469af42c471816fb9, type: 2}
+  m_LightingDataAsset: {fileID: 112000002, guid: 386f08977f81e2543984517006dfefa4, type: 2}
   m_LightingSettings: {fileID: 4890085278179872738, guid: ab4a7bf477ae76446aad470c12ac3889, type: 2}
 --- !u!196 &4
 NavMeshSettings:
@@ -337,13 +337,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 347887599}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.52988446, y: -0.39402393, z: 0.027357383, w: 0.7504792}
-  m_LocalPosition: {x: 0.41, y: 8.15, z: 5.24}
+  m_LocalRotation: {x: 0.43258452, y: -0.3814599, z: 0.143207, w: 0.8042703}
+  m_LocalPosition: {x: -0.56, y: 9.07, z: 6.88}
   m_LocalScale: {x: 0.98588, y: 1, z: 1.0078}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 54.775, y: -77.185, z: -40.751}
+  m_LocalEulerAnglesHint: {x: 53.618, y: -55.646, z: -9.674}
 --- !u!114 &347887602
 MonoBehaviour:
   m_ObjectHideFlags: 0
