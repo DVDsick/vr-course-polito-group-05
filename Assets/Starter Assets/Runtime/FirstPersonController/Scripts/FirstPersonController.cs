@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -53,6 +53,9 @@ namespace StarterAssets
 
 		// cinemachine
 		private float _cinemachineTargetPitch;
+		private float _seatedYawOffset;
+		private bool _limitSeatedYaw;
+		private float _maxSeatedYaw = 90f;
 
 		// player
 		private float _speed;
@@ -112,6 +115,8 @@ namespace StarterAssets
 
 		private void Update()
 		{
+			if (_limitSeatedYaw) return;
+
 			JumpAndGravity();
 			GroundedCheck();
 			Move();
@@ -143,11 +148,19 @@ namespace StarterAssets
 				// clamp our pitch rotation
 				_cinemachineTargetPitch = ClampAngle(_cinemachineTargetPitch, BottomClamp, TopClamp);
 
-				// Update Cinemachine camera target pitch
-				CinemachineCameraTarget.transform.localRotation = Quaternion.Euler(_cinemachineTargetPitch, 0.0f, 0.0f);
+				if (_limitSeatedYaw)
+				{
+					_seatedYawOffset = Mathf.Clamp(_seatedYawOffset + _rotationVelocity, -_maxSeatedYaw, _maxSeatedYaw);
+					CinemachineCameraTarget.transform.localRotation = Quaternion.Euler(_cinemachineTargetPitch, _seatedYawOffset, 0.0f);
+				}
+				else
+				{
+					// Update Cinemachine camera target pitch
+					CinemachineCameraTarget.transform.localRotation = Quaternion.Euler(_cinemachineTargetPitch, 0.0f, 0.0f);
 
-				// rotate the player left and right
-				transform.Rotate(Vector3.up * _rotationVelocity);
+					// rotate the player left and right
+					transform.Rotate(Vector3.up * _rotationVelocity);
+				}
 			}
 		}
 
@@ -243,6 +256,27 @@ namespace StarterAssets
 			if (_verticalVelocity > _terminalVelocity)
 			{
 				_verticalVelocity += Gravity * Time.deltaTime;
+			}
+		}
+
+		public void SetSeatedYawLimit(bool enabled, float maxYawAngle = 90f)
+		{
+			_limitSeatedYaw = enabled;
+			_maxSeatedYaw = Mathf.Max(0f, maxYawAngle);
+			_seatedYawOffset = 0f;
+
+			if (CinemachineCameraTarget != null)
+			{
+				CinemachineCameraTarget.transform.localRotation = Quaternion.Euler(_cinemachineTargetPitch, 0.0f, 0.0f);
+			}
+		}
+
+		public void ResetCameraPitch(float pitch = 0f)
+		{
+			_cinemachineTargetPitch = ClampAngle(pitch, BottomClamp, TopClamp);
+			if (CinemachineCameraTarget != null)
+			{
+				CinemachineCameraTarget.transform.localRotation = Quaternion.Euler(_cinemachineTargetPitch, _limitSeatedYaw ? _seatedYawOffset : 0.0f, 0.0f);
 			}
 		}
 
