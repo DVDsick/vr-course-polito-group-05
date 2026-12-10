@@ -3,11 +3,11 @@ using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 /// <summary>
-/// Abstract base class implementing IInteractable for both VR (XRI) and Desktop (DesktopRaycaster).
+/// Abstract base class implementing Interactable for both VR (XRI) and Desktop (DesktopRaycaster).
 /// Handles the Signal stage (3D MaterialPropertyBlock hover highlight + optional audio) and
 /// automatically binds XRBaseInteractable hover/select events when present.
 /// </summary>
-public abstract class InteractableBase : MonoBehaviour, IInteractable
+public abstract class InteractableBase : MonoBehaviour, Interactable
 {
     [Header("Interaction Contract")]
     [SerializeField] private string interactionPrompt = "Interact";

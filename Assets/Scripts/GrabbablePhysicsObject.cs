@@ -8,7 +8,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 /// <summary>
 /// Makes any prop (e.g. a parcel "box") physically grabbable, placeable, and tossable in both:
 /// - VR: via XRGrabInteractable (VelocityTracking + throwOnDetach)
-/// - Desktop: via IInteractable (E / Left Click to grab, E / Right Click to place/drop, Left Click / G to toss).
+/// - Desktop: via Interactable (E / Left Click to grab, E / Right Click to place/drop, Left Click / G to toss).
 /// </summary>
 [DefaultExecutionOrder(1000)]
 [RequireComponent(typeof(Rigidbody))]

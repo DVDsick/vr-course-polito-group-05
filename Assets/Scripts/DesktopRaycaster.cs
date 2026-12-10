@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Desktop fallback raycaster (parachute). Talks exclusively to the IInteractable contract:
+/// Desktop fallback raycaster (parachute). Talks exclusively to the Interactable contract:
 /// Sense (center-screen raycast) -> Signal (hover + crosshair) -> Invoke (E / Left Click) -> React.
 /// </summary>
 public class DesktopRaycaster : MonoBehaviour
@@ -19,7 +19,7 @@ public class DesktopRaycaster : MonoBehaviour
     [Header("Crosshair Feedback")]
     [SerializeField] private GameObject hoverBrackets;
 
-    private IInteractable currentTarget;
+    private Interactable currentTarget;
 
     private void Awake()
     {
@@ -51,11 +51,11 @@ public class DesktopRaycaster : MonoBehaviour
     private void UpdateRaycast()
     {
         Ray ray = desktopCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        IInteractable nextTarget = null;
+        Interactable nextTarget = null;
 
         if (Physics.Raycast(ray, out RaycastHit hit, interactDistance, interactableLayers, QueryTriggerInteraction.Ignore))
         {
-            IInteractable candidate = hit.collider.GetComponentInParent<IInteractable>();
+            Interactable candidate = hit.collider.GetComponentInParent<Interactable>();
             if (candidate != null && candidate.CanInteract)
             {
                 nextTarget = candidate;

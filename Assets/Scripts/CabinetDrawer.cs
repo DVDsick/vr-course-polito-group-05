@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Interactive cabinet drawer implementing IInteractable (via InteractableBase) for both
+/// Interactive cabinet drawer implementing Interactable (via InteractableBase) for both
 /// VR (XRSimpleInteractable) and Desktop (DesktopRaycaster). Slides smoothly in world space
 /// so FBX parent scales/rotations do not distort drawer travel.
 /// </summary>

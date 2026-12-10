@@ -3,7 +3,7 @@
 /// Decouples sensing (DesktopRaycaster / XR interactors) from concrete object reactions:
 /// Sense -> Signal -> Invoke -> React.
 /// </summary>
-public interface IInteractable
+public interface Interactable
 {
     bool CanInteract { get; }
     string InteractionPrompt { get; }
