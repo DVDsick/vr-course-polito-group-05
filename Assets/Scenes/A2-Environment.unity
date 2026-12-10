@@ -94,7 +94,7 @@ LightmapSettings:
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
   m_LightingDataAsset: {fileID: 112000006, guid: baa78040e11e59e4d983f98be1c20316, type: 2}
-  m_LightingSettings: {fileID: 4890085278179872738, guid: 39efdf8bc6182b84bb5e38f3501b237b, type: 2}
+  m_LightingSettings: {fileID: 4890085278179872738, guid: ab4a7bf477ae76446aad470c12ac3889, type: 2}
 --- !u!196 &4
 NavMeshSettings:
   serializedVersion: 2
@@ -1032,33 +1032,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.010180001, y: 0.00034500094, z: 0.022499999}
   m_Center: {x: -0.0050499695, y: -0.00017247, z: 0.0112499995}
---- !u!1 &188317159 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: -4922944739180136455, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
-  m_PrefabInstance: {fileID: 1243436087}
-  m_PrefabAsset: {fileID: 0}
---- !u!64 &188317163
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 188317159}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 4300000, guid: 33418e8e11c088c40b5fb28e41f63e5b, type: 2}
 --- !u!1 &218779691 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -3616838836489838490, guid: f85f3177157d2454081d2483d477a527, type: 3}
@@ -5108,14 +5081,12 @@ PrefabInstance:
     - {fileID: -5383970481309358426, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
     - {fileID: -3720968132539634902, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
     - {fileID: 1673923420313809288, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
+    - {fileID: -3122704001881448644, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: -6593006996109978422, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 403182469}
-    - targetCorrespondingSourceObject: {fileID: -4922944739180136455, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 188317163}
     - targetCorrespondingSourceObject: {fileID: -5797716191866105369, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1378687702}
@@ -10108,6 +10079,74 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2013560352}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &2099001001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2099001002}
+  - component: {fileID: 2099001003}
+  m_Layer: 0
+  m_Name: SafePuzzleController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2099001002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2099001001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2099001003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2099001001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e83a1d7c6b249f0853a91c4e2d7b605, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SafeController
+  safeWallBody: {fileID: 0}
+  safeDoor: {fileID: 0}
+  numpadPanel: {fileID: 0}
+  rotaryHandle: {fileID: 0}
+  correctPin: 1234
+  maxPinLength: 4
+  buttonDebounceSeconds: 0.2
+  feedbackDisplayDuration: 1.1
+  unlockRotationThreshold: 75
+  doorOpenAngle: 105
+  doorSwingSpeed: 135
+  idlePlaceholder: ----
+  unlockedText: OPEN
+  awaitingRelockText: TURN
+  errorText: ERR
+  lockedHandleText: LOCK
+  lcdIdleBaseColor: {r: 0.18, g: 0.78, b: 0.48, a: 1}
+  lcdIdleEmissionColor: {r: 0.1, g: 0.55, b: 0.32, a: 1}
+  lcdUnlockedBaseColor: {r: 0.22, g: 0.88, b: 0.42, a: 1}
+  lcdUnlockedEmissionColor: {r: 0.14, g: 0.72, b: 0.3, a: 1}
+  lcdErrorBaseColor: {r: 0.9, g: 0.18, b: 0.16, a: 1}
+  lcdErrorEmissionColor: {r: 0.75, g: 0.1, b: 0.08, a: 1}
+  lcdTextColor: {r: 0, g: 0, b: 0, a: 1}
+  invertHorizontalColumns: 0
 --- !u!1 &129977549787080631
 GameObject:
   m_ObjectHideFlags: 0
@@ -11981,3 +12020,4 @@ SceneRoots:
   - {fileID: 1792658955}
   - {fileID: 278782769617111793}
   - {fileID: 1881869214}
+  - {fileID: 2099001002}

@@ -32,6 +32,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_Safe_Keypad_Button_Faces
+    second: {fileID: 2100000, guid: b4c8e2f19a3d47b68e5c1f20a9d374e2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_Safe_Keypad_Buttons
     second: {fileID: 2100000, guid: 55b1f1c6200417c4db410e45938d0f05, type: 2}
   - first:
@@ -157,7 +162,7 @@ ModelImporter:
     nodeNameCollisionStrategy: 1
     fileIdsGeneration: 2
     swapUVChannels: 0
-    generateSecondaryUV: 0
+    generateSecondaryUV: 1
     useFileUnits: 1
     keepQuads: 0
     weldVertices: 1
