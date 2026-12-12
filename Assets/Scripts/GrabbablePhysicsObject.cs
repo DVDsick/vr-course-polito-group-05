@@ -3,6 +3,7 @@ using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Attachment;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 /// <summary>
@@ -18,6 +19,10 @@ public class GrabbablePhysicsObject : InteractableBase
     [Header("Desktop Carry & Placement")]
     [SerializeField] private float maxHoldDistance = 1.6f;
     [SerializeField] private float minHoldDistance = 0.55f;
+    [Tooltip("Minimum horizontal distance kept between the player capsule and the held object when pressed against a wall/mesh.")]
+    [SerializeField] private float minPlayerClearance = 0.42f;
+    [Tooltip("Extra clearance gap between the held object and any obstacle surface.")]
+    [SerializeField] private float obstacleMargin = 0.015f;
     [Tooltip("Brief pull-in duration if grabbed from farther than Max Hold Distance (seconds).")]
     [SerializeField] private float pickupSnapDuration = 0.1f;
     [SerializeField] private float placeDistance = 3.2f;
@@ -51,6 +56,8 @@ public class GrabbablePhysicsObject : InteractableBase
     private Vector3 heldLocalPosition;
     private Quaternion heldLocalRotation;
     private float cachedPivotBottomOffset = 0.2f;
+    private float cachedBoundsRadius = 0.25f;
+    private readonly Collider[] overlapBuffer = new Collider[24];
 
     public override bool CanInteract => !isHeldDesktop && base.CanInteract;
     protected override bool InvokeInteractOnXRSelect => false;
@@ -113,11 +120,13 @@ public class GrabbablePhysicsObject : InteractableBase
 
         bool dropOrPlacePressed =
             (Keyboard.current != null && Keyboard.current[placeOrDropKey].wasPressedThisFrame) ||
-            (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame);
+            (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame) ||
+            (Gamepad.current != null && (Gamepad.current.buttonEast.wasPressedThisFrame || Gamepad.current.leftTrigger.wasPressedThisFrame));
 
         bool tossPressed =
             (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) ||
-            (Keyboard.current != null && Keyboard.current[tossKey].wasPressedThisFrame);
+            (Keyboard.current != null && Keyboard.current[tossKey].wasPressedThisFrame) ||
+            (Gamepad.current != null && Gamepad.current.rightTrigger.wasPressedThisFrame);
 
         if (tossPressed)
         {
@@ -139,24 +148,42 @@ public class GrabbablePhysicsObject : InteractableBase
 
     private void LateUpdate()
     {
-        if (!isHeldDesktop || desktopHoldCamera == null) return;
-        if (lastCameraSyncFrame == Time.frameCount) return;
+        if (isHeldDesktop && desktopHoldCamera != null)
+        {
+            if (lastCameraSyncFrame == Time.frameCount) return;
+            UpdateHeldPose();
+            return;
+        }
 
-        UpdateHeldPose();
+        // Sync VR-held object after locomotion providers & XRInteractionSimulator have moved XR Origin this frame
+        if (xrGrab != null && xrGrab.isSelected)
+        {
+            xrGrab.ProcessInteractable(XRInteractionUpdateOrder.UpdatePhase.OnBeforeRender);
+        }
     }
 
     private void UpdateHeldPose()
     {
         lastCameraSyncFrame = Time.frameCount;
 
-        Vector3 targetPos = ComputeSafeHoldPosition();
         Quaternion targetRot = desktopHoldCamera.transform.rotation * heldLocalRotation;
+        Vector3 targetPos = ComputeSafeHoldPosition(targetRot, out bool tooCloseToCamera);
+
+        if (tooCloseToCamera)
+        {
+            transform.SetPositionAndRotation(targetPos, targetRot);
+            DropAtCurrentPose(Vector3.zero, Vector3.zero);
+            PlayClip(releaseClip);
+            return;
+        }
 
         if (holdElapsed < pickupSnapDuration && pickupSnapDuration > 0.001f)
         {
             holdElapsed += Time.deltaTime;
             float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(holdElapsed / pickupSnapDuration));
-            transform.SetPositionAndRotation(Vector3.Lerp(grabStartPos, targetPos, t), targetRot);
+            Vector3 lerpedPos = Vector3.Lerp(grabStartPos, targetPos, t);
+            lerpedPos = ResolveObstaclePenetration(lerpedPos, targetRot, out _);
+            transform.SetPositionAndRotation(lerpedPos, targetRot);
         }
         else
         {
@@ -196,6 +223,7 @@ public class GrabbablePhysicsObject : InteractableBase
             if (selfColliders[i] != null) b.Encapsulate(selfColliders[i].bounds);
         }
         cachedPivotBottomOffset = Mathf.Max(transform.position.y - b.min.y, 0.01f);
+        cachedBoundsRadius = Mathf.Max(b.extents.magnitude, 0.1f);
     }
 
     private void ConfigurePhysics()
@@ -211,10 +239,35 @@ public class GrabbablePhysicsObject : InteractableBase
     private void ConfigureXRGrab()
     {
         xrGrab = GetComponent<XRGrabInteractable>();
-        xrGrab.movementType = XRBaseInteractable.MovementType.VelocityTracking;
+        xrGrab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+        xrGrab.smoothPosition = false;
+        xrGrab.smoothRotation = false;
         xrGrab.useDynamicAttach = true;
+        xrGrab.farAttachMode = InteractableFarAttachMode.Near;
         xrGrab.throwOnDetach = true;
         xrGrab.throwVelocityScale = vrThrowVelocityScale;
+
+        // Register colliders (including any BoxCollider added at runtime in EnsureConvexColliders)
+        // with XRGrabInteractable and refresh its XRInteractionManager registration.
+        if (selfColliders != null && selfColliders.Length > 0)
+        {
+            bool addedAny = false;
+            for (int i = 0; i < selfColliders.Length; i++)
+            {
+                Collider col = selfColliders[i];
+                if (col != null && !xrGrab.colliders.Contains(col))
+                {
+                    xrGrab.colliders.Add(col);
+                    addedAny = true;
+                }
+            }
+
+            if (addedAny && xrGrab.enabled)
+            {
+                xrGrab.enabled = false;
+                xrGrab.enabled = true;
+            }
+        }
     }
 
     private void PickUpDesktop()
@@ -274,7 +327,8 @@ public class GrabbablePhysicsObject : InteractableBase
                 // If aiming at a horizontal surface (counter, desk, floor), place neatly on it
                 if (Vector3.Dot(hit.normal, Vector3.up) > 0.6f)
                 {
-                    transform.position = hit.point + Vector3.up * (cachedPivotBottomOffset + 0.01f);
+                    Vector3 placePos = hit.point + Vector3.up * (cachedPivotBottomOffset + 0.01f);
+                    transform.position = ResolveObstaclePenetration(placePos, transform.rotation, out _);
                 }
                 break;
             }
@@ -321,30 +375,48 @@ public class GrabbablePhysicsObject : InteractableBase
             isHeldDesktop = false;
             desktopHoldCamera = null;
         }
+        if (rb != null)
+        {
+            rb.interpolation = RigidbodyInterpolation.None;
+        }
         SetPlayerCollisionIgnored(true, immediately: true);
     }
 
     private void OnXRReleased(SelectExitEventArgs _)
     {
+        if (rb != null)
+        {
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+        }
         PlayClip(releaseClip);
         SetPlayerCollisionIgnored(false, immediately: false);
     }
 
-    private Vector3 ComputeSafeHoldPosition()
+    private Vector3 ComputeSafeHoldPosition(Quaternion targetRot, out bool tooCloseToCamera)
     {
+        tooCloseToCamera = false;
         Transform camTf = desktopHoldCamera.transform;
         Vector3 origin = camTf.position;
         Vector3 desiredWorldPos = camTf.TransformPoint(heldLocalPosition);
         Vector3 toDesired = desiredWorldPos - origin;
         float desiredDist = toDesired.magnitude;
+        float minCamClearance = cachedBoundsRadius + desktopHoldCamera.nearClipPlane + 0.12f;
 
-        if (desiredDist <= 0.001f) return desiredWorldPos;
+        if (desiredDist <= 0.001f)
+        {
+            return ResolveObstaclePenetration(desiredWorldPos, targetRot, out _);
+        }
 
         Vector3 dir = toDesired / desiredDist;
-        RaycastHit[] hits = Physics.RaycastAll(
+        float castRadius = Mathf.Clamp(cachedBoundsRadius * 0.55f, 0.08f, 0.25f);
+        Vector3 candidatePos = desiredWorldPos;
+        bool blockedByObstacle = false;
+
+        RaycastHit[] hits = Physics.SphereCastAll(
             origin,
+            castRadius,
             dir,
-            desiredDist + 0.15f,
+            desiredDist + obstacleMargin,
             placementLayers,
             QueryTriggerInteraction.Ignore
         );
@@ -352,12 +424,139 @@ public class GrabbablePhysicsObject : InteractableBase
 
         foreach (RaycastHit hit in hits)
         {
-            if (IsSelfCollider(hit.collider)) continue;
-            float safeDist = Mathf.Clamp(hit.distance - 0.25f, minHoldDistance, desiredDist);
-            return origin + dir * safeDist;
+            if (IsSelfOrPlayerCollider(hit.collider)) continue;
+            if (hit.distance <= 0.0001f) continue;
+
+            float safeDist = Mathf.Clamp(hit.distance - obstacleMargin, 0.05f, desiredDist);
+            candidatePos = origin + dir * safeDist;
+            blockedByObstacle = true;
+            break;
         }
 
-        return desiredWorldPos;
+        // Exact collider-vs-collider depenetration so corners/edges never intersect walls or furniture
+        candidatePos = ResolveObstaclePenetration(candidatePos, targetRot, out bool penetratedObstacle);
+        blockedByObstacle |= penetratedObstacle;
+
+        // Whenever an obstacle pushes the held object too close to the camera or player,
+        // push the player's CharacterController back so the object can never enter the camera.
+        if (blockedByObstacle && ignoredPlayerController != null && ignoredPlayerController.enabled)
+        {
+            Vector3 playerPos = ignoredPlayerController.transform.position;
+            Vector3 camToObj = candidatePos - origin;
+            float camDist = camToObj.magnitude;
+            Vector3 flatDelta = new Vector3(candidatePos.x - playerPos.x, 0f, candidatePos.z - playerPos.z);
+            float flatDist = flatDelta.magnitude;
+
+            float requiredPlayerClearance = Mathf.Max(
+                minPlayerClearance,
+                ignoredPlayerController.radius + cachedBoundsRadius * 0.75f
+            );
+
+            float pushNeeded = 0f;
+            if (camDist < minCamClearance)
+            {
+                pushNeeded = Mathf.Max(pushNeeded, minCamClearance - camDist);
+            }
+            if (flatDist < requiredPlayerClearance)
+            {
+                pushNeeded = Mathf.Max(pushNeeded, requiredPlayerClearance - flatDist);
+            }
+
+            if (pushNeeded > 0.001f)
+            {
+                Vector3 pushBackDir = flatDist > 0.001f
+                    ? -flatDelta / flatDist
+                    : new Vector3(-camTf.forward.x, 0f, -camTf.forward.z).normalized;
+
+                if (pushBackDir.sqrMagnitude > 0.001f)
+                {
+                    ignoredPlayerController.Move(pushBackDir * pushNeeded);
+                }
+
+                // Re-evaluate against obstacles after moving the player back
+                candidatePos = ResolveObstaclePenetration(candidatePos, targetRot, out _);
+            }
+        }
+
+        // Final safety check: if the player is wedged in a tight corner and the camera is still
+        // inside the held object's bounding volume, drop the object cleanly instead of clipping into the camera.
+        float finalCamDist = Vector3.Distance(camTf.position, candidatePos);
+        if (finalCamDist < cachedBoundsRadius + desktopHoldCamera.nearClipPlane + 0.02f)
+        {
+            tooCloseToCamera = true;
+        }
+
+        return candidatePos;
+    }
+
+    private Vector3 ResolveObstaclePenetration(Vector3 position, Quaternion rotation, out bool penetrated)
+    {
+        penetrated = false;
+        if (selfColliders == null || selfColliders.Length == 0) return position;
+
+        Vector3 resolvedPos = position;
+        float queryRadius = cachedBoundsRadius + 0.2f;
+
+        for (int iter = 0; iter < 5; iter++)
+        {
+            int count = Physics.OverlapSphereNonAlloc(
+                resolvedPos,
+                queryRadius,
+                overlapBuffer,
+                placementLayers,
+                QueryTriggerInteraction.Ignore
+            );
+
+            bool movedThisIter = false;
+            for (int i = 0; i < count; i++)
+            {
+                Collider other = overlapBuffer[i];
+                if (IsSelfOrPlayerCollider(other)) continue;
+
+                foreach (Collider selfCol in selfColliders)
+                {
+                    if (selfCol == null || !selfCol.enabled) continue;
+
+                    Vector3 colPos = resolvedPos;
+                    Quaternion colRot = rotation;
+                    if (selfCol.transform != transform)
+                    {
+                        Quaternion invRoot = Quaternion.Inverse(transform.rotation);
+                        colPos = resolvedPos + rotation * (invRoot * (selfCol.transform.position - transform.position));
+                        colRot = rotation * (invRoot * selfCol.transform.rotation);
+                    }
+
+                    if (Physics.ComputePenetration(
+                        selfCol,
+                        colPos,
+                        colRot,
+                        other,
+                        other.transform.position,
+                        other.transform.rotation,
+                        out Vector3 sepDir,
+                        out float sepDist))
+                    {
+                        if (sepDist > 0.0005f)
+                        {
+                            resolvedPos += sepDir * (sepDist + obstacleMargin);
+                            penetrated = true;
+                            movedThisIter = true;
+                        }
+                    }
+                }
+            }
+
+            if (!movedThisIter) break;
+        }
+
+        return resolvedPos;
+    }
+
+    private bool IsSelfOrPlayerCollider(Collider col)
+    {
+        if (col == null) return true;
+        if (ignoredPlayerController != null && col == ignoredPlayerController) return true;
+        return IsSelfCollider(col);
     }
 
     private void SetPlayerCollisionIgnored(bool ignore, bool immediately)

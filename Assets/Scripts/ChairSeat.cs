@@ -34,6 +34,7 @@ public class ChairSeat : InteractableBase
     private Vector3 originalCameraLocalPos;
     private Vector3 previousPosition;
     private Quaternion previousRotation;
+    private int sitStartFrame = -1;
 
     protected override void Awake()
     {
@@ -83,7 +84,12 @@ public class ChairSeat : InteractableBase
                              vrStandUpAction.action != null &&
                              vrStandUpAction.action.WasPressedThisFrame();
 
-        if (keyboardStand || vrButtonStand)
+        bool gamepadStand = Time.frameCount > sitStartFrame && Gamepad.current != null &&
+            (Gamepad.current.buttonSouth.wasPressedThisFrame ||
+             Gamepad.current.buttonEast.wasPressedThisFrame ||
+             Gamepad.current.leftStick.ReadValue().sqrMagnitude > 0.25f);
+
+        if (keyboardStand || vrButtonStand || gamepadStand)
         {
             StandUp();
         }
@@ -118,6 +124,7 @@ public class ChairSeat : InteractableBase
         seatedXROrigin = xrOrigin;
         seatedController = rig.GetComponent<CharacterController>();
         activeSeat = this;
+        sitStartFrame = Time.frameCount;
 
         SetChairCollisionIgnored(seatedController, true);
         ApplySeatedHeight(rig, xrOrigin);

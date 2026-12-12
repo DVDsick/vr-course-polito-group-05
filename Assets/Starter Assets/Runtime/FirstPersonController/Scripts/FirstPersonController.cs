@@ -139,8 +139,12 @@ namespace StarterAssets
 			// if there is an input
 			if (_input.look.sqrMagnitude >= _threshold)
 			{
-				//Don't multiply mouse input by Time.deltaTime
-				float deltaTimeMultiplier = _input.lookFromTouch ? Time.deltaTime : 1.0f;
+				// Don't multiply mouse input by Time.deltaTime; gamepad & touch inputs are rates per second
+				bool isGamepadLook = false;
+#if ENABLE_INPUT_SYSTEM
+				isGamepadLook = Gamepad.current != null && Gamepad.current.rightStick.ReadValue().sqrMagnitude > 0.01f;
+#endif
+				float deltaTimeMultiplier = (_input.lookFromTouch || !IsCurrentDeviceMouse || isGamepadLook) ? Time.deltaTime : 1.0f;
 
                 _cinemachineTargetPitch += _input.look.y * RotationSpeed * deltaTimeMultiplier;
 				_rotationVelocity = _input.look.x * RotationSpeed * deltaTimeMultiplier;

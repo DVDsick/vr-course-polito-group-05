@@ -86,8 +86,10 @@ public class DesktopRaycaster : MonoBehaviour
 
         bool keyPressed = Keyboard.current != null && Keyboard.current[interactKey].wasPressedThisFrame;
         bool mouseClicked = allowLeftClick && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+        bool gamepadPressed = Gamepad.current != null &&
+            (Gamepad.current.buttonSouth.wasPressedThisFrame || Gamepad.current.rightTrigger.wasPressedThisFrame);
 
-        if (keyPressed || mouseClicked)
+        if (keyPressed || mouseClicked || gamepadPressed)
         {
             currentTarget.Interact();
         }
