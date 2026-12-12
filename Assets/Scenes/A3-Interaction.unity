@@ -453,7 +453,7 @@ MonoBehaviour:
   vrRig: {fileID: 879177992}
   xrSimulator: {fileID: 1247085518}
   desktopRig: {fileID: 758155538}
-  startInVR: 0
+  startInVR: 1
   toggleKey: 94
 --- !u!4 &934122925
 Transform:
