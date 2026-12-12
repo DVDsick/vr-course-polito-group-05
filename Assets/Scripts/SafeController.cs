@@ -643,9 +643,27 @@ public class SafeController : MonoBehaviour
         XRSimpleInteractable xr = safeDoor.GetComponent<XRSimpleInteractable>();
         if (xr == null)
         {
+            // Temporarily deactivate so XRSimpleInteractable.OnEnable doesn't auto-register
+            // child colliders (keypad buttons, rotary handle) before xr.colliders is populated.
+            bool wasActive = safeDoor.gameObject.activeSelf;
+            if (wasActive)
+            {
+                safeDoor.gameObject.SetActive(false);
+            }
+
             xr = safeDoor.gameObject.AddComponent<XRSimpleInteractable>();
+            if (col != null)
+            {
+                xr.colliders.Add(col);
+            }
+            xr.enabled = false;
+
+            if (wasActive)
+            {
+                safeDoor.gameObject.SetActive(true);
+            }
         }
-        if (col != null && !xr.colliders.Contains(col))
+        else if (col != null && !xr.colliders.Contains(col))
         {
             xr.colliders.Add(col);
         }

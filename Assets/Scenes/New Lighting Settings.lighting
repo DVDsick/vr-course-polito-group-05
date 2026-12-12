@@ -9,7 +9,7 @@ LightingSettings:
   m_Name: New Lighting Settings
   serializedVersion: 10
   m_EnableBakedLightmaps: 1
-  m_EnableRealtimeLightmaps: 1
+  m_EnableRealtimeLightmaps: 0
   m_RealtimeEnvironmentLighting: 1
   m_BounceScale: 1
   m_AlbedoBoost: 1
@@ -19,15 +19,15 @@ LightingSettings:
   m_LightmapMaxSize: 1024
   m_LightmapSizeFixed: 0
   m_UseMipmapLimits: 1
-  m_BakeResolution: 40
-  m_Padding: 2
-  m_LightmapCompression: 3
+  m_BakeResolution: 50
+  m_Padding: 6
+  m_LightmapCompression: 0
   m_LightmapPackingMode: 0
   m_LightmapPackingMethod: 1
   m_XAtlasPackingAttempts: 16384
   m_XAtlasBruteForce: 0
-  m_XAtlasBlockAlign: 0
-  m_XAtlasRepackUnderutilizedLightmaps: 1
+  m_XAtlasBlockAlign: 1
+  m_XAtlasRepackUnderutilizedLightmaps: 0
   m_AO: 1
   m_AOMaxDistance: 1
   m_CompAOExponent: 1

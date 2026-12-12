@@ -2527,6 +2527,33 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 709852431}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &714573886 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -4922944739180136455, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
+  m_PrefabInstance: {fileID: 1243436087}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &714573890
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 714573886}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: 33418e8e11c088c40b5fb28e41f63e5b, type: 2}
 --- !u!1 &734461238 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -1961203598865284963, guid: f85f3177157d2454081d2483d477a527, type: 3}
@@ -3114,7 +3141,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 1
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &845551543
 Transform:
@@ -4403,7 +4430,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -7920093462826401459, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
       propertyPath: m_CastShadows
-      value: 2
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -7920093462826401459, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -4719,7 +4746,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 663328422244554383, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
       propertyPath: m_CastShadows
-      value: 2
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 663328422244554383, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -4727,7 +4754,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: f12521618288c564ab376cec99e6c67d, type: 2}
     - target: {fileID: 727787123693996257, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
       propertyPath: m_CastShadows
-      value: 2
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 727787123693996257, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -4887,7 +4914,7 @@ PrefabInstance:
       objectReference: {fileID: 4300000, guid: 31f8c6f99c5bcb3439d48f7707d6d64e, type: 2}
     - target: {fileID: 4545954775146117594, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
       propertyPath: m_CastShadows
-      value: 2
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4545954775146117594, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -5087,6 +5114,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -6593006996109978422, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 403182469}
+    - targetCorrespondingSourceObject: {fileID: -4922944739180136455, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 714573890}
     - targetCorrespondingSourceObject: {fileID: -5797716191866105369, guid: d22781aeb3f1dc74eb31cee8ec4d4d9a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1378687702}
@@ -5270,7 +5300,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 1
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &1276536616
 Transform:
@@ -8926,7 +8956,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 1
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &1967496530
 Transform:
@@ -9849,7 +9879,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 1
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &2012844563
 Transform:
@@ -10200,7 +10230,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 1
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &278782769617111793
 Transform:
@@ -11500,7 +11530,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 1
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!64 &7378467168599583357
 MeshCollider:
