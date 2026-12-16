@@ -24,6 +24,10 @@ public class ChairSeat : InteractableBase
     [SerializeField] private float exitCheckRadius = 0.25f;
     [SerializeField] private LayerMask obstacleLayers = ~0;
 
+    [Header("Chair Audio")]
+    [SerializeField] private AudioClip sitClip;
+    [SerializeField] private AudioClip standUpClip;
+
     private static ChairSeat activeSeat;
     private Transform seatedRig;
     private Unity.XR.CoreUtils.XROrigin seatedXROrigin;
@@ -135,6 +139,7 @@ public class ChairSeat : InteractableBase
         targetPos.y = GetFloorHeightUnderChair(targetPos, basePos.y) + Mathf.Min(seatOffset.y, 0.05f);
 
         TeleportRig(rig, xrOrigin, targetPos, targetRot);
+        PlayClip(sitClip);
     }
 
     public void StandUp()
@@ -143,6 +148,7 @@ public class ChairSeat : InteractableBase
         {
             Vector3 exitPos = FindSafeExitPosition();
             TeleportRig(seatedRig, seatedXROrigin, exitPos, previousRotation);
+            PlayClip(standUpClip);
         }
         ClearSeatState();
     }

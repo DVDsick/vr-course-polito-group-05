@@ -64,6 +64,17 @@ public class SafeController : MonoBehaviour
     [Tooltip("Flip left/right column order if the FBX axis import was mirrored differently.")]
     [SerializeField] private bool invertHorizontalColumns = false;
 
+    [Header("Optional Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip keyPressClip;
+    [SerializeField] private AudioClip pinCorrectClip;
+    [SerializeField] private AudioClip pinErrorClip;
+    [SerializeField] private AudioClip handleLockedClip;
+    [SerializeField] private AudioClip handleTurnClip;
+    [SerializeField] private AudioClip doorOpenClip;
+    [SerializeField] private AudioClip doorCloseClip;
+    [SerializeField] private AudioClip relockClip;
+
     // Exact Safe_Numpad_Panel local-space dimensions from Post office.fbx (meters at scale 1.0)
     private const float ReferencePanelWidth = 0.121f;
     private static readonly float[] ColumnX = { 0.028f, 0.000f, -0.028f };
@@ -178,6 +189,7 @@ public class SafeController : MonoBehaviour
 
         if (currentInput.Length >= maxPinLength) return;
 
+        PlayClip(keyPressClip);
         currentInput += digit;
         RefreshLcdText();
     }
@@ -186,6 +198,7 @@ public class SafeController : MonoBehaviour
     {
         if (state != SafeState.Locked) return;
 
+        PlayClip(keyPressClip);
         StopFeedbackCoroutine();
         isShowingTempStatus = false;
         currentInput = string.Empty;
@@ -197,6 +210,7 @@ public class SafeController : MonoBehaviour
     {
         if (state != SafeState.Locked) return;
 
+        PlayClip(keyPressClip);
         StopFeedbackCoroutine();
 
         if (currentInput == correctPin)
@@ -205,6 +219,7 @@ public class SafeController : MonoBehaviour
         }
         else
         {
+            PlayClip(pinErrorClip);
             feedbackCoroutine = StartCoroutine(ShowTemporaryStatusRoutine(
                 errorText,
                 lcdErrorBaseColor,
@@ -217,6 +232,7 @@ public class SafeController : MonoBehaviour
     {
         if (state != SafeState.Locked) return;
 
+        PlayClip(handleLockedClip);
         StopFeedbackCoroutine();
         feedbackCoroutine = StartCoroutine(ShowTemporaryStatusRoutine(
             lockedHandleText,
@@ -225,10 +241,16 @@ public class SafeController : MonoBehaviour
             clearInputAfter: false));
     }
 
+    public void NotifyHandleTurnStart()
+    {
+        PlayClip(handleTurnClip);
+    }
+
     public void OpenDoor()
     {
         if (state != SafeState.UnlockedClosed) return;
 
+        PlayClip(doorOpenClip);
         state = SafeState.DoorOpen;
         handleComponent?.SetMode(SafeRotaryHandle.HandleMode.DoorOpen);
         doorInteractable?.RefreshInteractableState();
@@ -238,6 +260,7 @@ public class SafeController : MonoBehaviour
     {
         if (state != SafeState.DoorOpen) return;
 
+        PlayClip(doorCloseClip);
         state = SafeState.DoorClosing;
         doorInteractable?.RefreshInteractableState();
     }
@@ -246,6 +269,7 @@ public class SafeController : MonoBehaviour
     {
         if (state != SafeState.AwaitingRelock) return;
 
+        PlayClip(relockClip);
         StopFeedbackCoroutine();
         isShowingTempStatus = false;
         currentInput = string.Empty;
@@ -259,6 +283,7 @@ public class SafeController : MonoBehaviour
 
     private void UnlockSafe()
     {
+        PlayClip(pinCorrectClip);
         state = SafeState.UnlockedClosed;
         isShowingTempStatus = false;
         SetLcdScreenColor(lcdUnlockedBaseColor, lcdUnlockedEmissionColor);
@@ -692,6 +717,14 @@ public class SafeController : MonoBehaviour
         lcdPropertyBlock.SetColor(ColorPropId, baseColor);
         lcdPropertyBlock.SetColor(EmissionColorPropId, emissionColor);
         numpadRenderer.SetPropertyBlock(lcdPropertyBlock, lcdMaterialIndex);
+    }
+
+    private void PlayClip(AudioClip clip)
+    {
+        if (audioSource != null && clip != null)
+        {
+            audioSource.PlayOneShot(clip);
+        }
     }
 
     private static void DisableBakedLightmapOnMovingPart(Transform target)

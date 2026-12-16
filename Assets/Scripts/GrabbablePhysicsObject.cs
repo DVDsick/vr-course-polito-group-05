@@ -38,7 +38,9 @@ public class GrabbablePhysicsObject : InteractableBase
     [Header("Physics & VR")]
     [SerializeField] private float objectMass = 1.5f;
     [SerializeField] private float vrThrowVelocityScale = 1.5f;
+    [SerializeField] private AudioClip grabClip;
     [SerializeField] private AudioClip releaseClip;
+    [SerializeField] private AudioClip tossClip;
     [SerializeField] private AudioClip impactClip;
 
     private Rigidbody rb;
@@ -310,6 +312,7 @@ public class GrabbablePhysicsObject : InteractableBase
         rb.isKinematic = true;
 
         SetPlayerCollisionIgnored(true, immediately: true);
+        PlayClip(grabClip);
     }
 
     private void PlaceOrDropDesktop()
@@ -349,7 +352,7 @@ public class GrabbablePhysicsObject : InteractableBase
             : Vector3.zero;
 
         DropAtCurrentPose(velocity, spin);
-        PlayClip(releaseClip);
+        PlayClip(tossClip != null ? tossClip : releaseClip);
     }
 
     private void DropAtCurrentPose(Vector3 releaseVelocity, Vector3 releaseAngularVelocity)
@@ -380,6 +383,7 @@ public class GrabbablePhysicsObject : InteractableBase
             rb.interpolation = RigidbodyInterpolation.None;
         }
         SetPlayerCollisionIgnored(true, immediately: true);
+        PlayClip(grabClip);
     }
 
     private void OnXRReleased(SelectExitEventArgs _)

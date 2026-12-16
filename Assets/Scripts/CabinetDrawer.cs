@@ -59,6 +59,13 @@ public class CabinetDrawer : InteractableBase
         initialized = true;
     }
 
+    public void ConfigureDrawerAudio(AudioSource source, AudioClip openClip, AudioClip closeClip, AudioClip hover = null)
+    {
+        ConfigureAudio(source, hover);
+        if (openClip != null) openDrawerClip = openClip;
+        if (closeClip != null) closeDrawerClip = closeClip;
+    }
+
     private void Update()
     {
         if (!initialized || Mathf.Approximately(currentProgress, targetProgress)) return;
