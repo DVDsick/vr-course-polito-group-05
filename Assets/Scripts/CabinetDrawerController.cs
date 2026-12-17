@@ -17,6 +17,12 @@ public class CabinetDrawerController : MonoBehaviour
     [Tooltip("Fallback distance in meters if bounds cannot be measured.")]
     [SerializeField] private float fallbackOpenDistance = 0.35f;
 
+    [Header("Optional Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip hoverClip;
+    [SerializeField] private AudioClip openDrawerClip;
+    [SerializeField] private AudioClip closeDrawerClip;
+
     private static readonly string[] DrawerKeys = { "Cassetto_1", "Cassetto_2", "Cassetto_3" };
 
     private void Awake()
@@ -91,6 +97,7 @@ public class CabinetDrawerController : MonoBehaviour
 
             float travel = ComputeDrawerTravelDistance(pivot, outwardDir);
             drawer.Initialize(outwardDir, travel);
+            drawer.ConfigureDrawerAudio(audioSource, openDrawerClip, closeDrawerClip, hoverClip);
             wiredCount++;
         }
 

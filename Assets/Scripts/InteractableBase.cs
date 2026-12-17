@@ -92,12 +92,19 @@ public abstract class InteractableBase : MonoBehaviour, Interactable
     /// </summary>
     protected abstract void OnInteract();
 
-    protected void PlayClip(AudioClip clip)
+    protected void PlayClip(AudioClip clip, float volumeScale = 1f)
     {
         if (audioSource != null && clip != null)
         {
-            audioSource.PlayOneShot(clip);
+            audioSource.PlayOneShot(clip, Mathf.Clamp01(volumeScale));
         }
+    }
+
+    public void ConfigureAudio(AudioSource source, AudioClip hover = null, AudioClip interact = null)
+    {
+        if (source != null) audioSource = source;
+        if (hover != null) hoverClip = hover;
+        if (interact != null) interactClip = interact;
     }
 
     private void CacheHighlightRenderers()

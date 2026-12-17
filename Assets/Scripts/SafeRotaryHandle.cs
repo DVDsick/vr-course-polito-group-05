@@ -125,6 +125,10 @@ public class SafeRotaryHandle : InteractableBase
         if (mode == HandleMode.ReadyToOpen || mode == HandleMode.ReadyToRelock)
         {
             // Desktop fallback: smoothly rotate the handle to open or re-lock.
+            if (!desktopAutoTurning)
+            {
+                controller?.NotifyHandleTurnStart();
+            }
             desktopAutoTurning = true;
         }
     }
@@ -143,6 +147,7 @@ public class SafeRotaryHandle : InteractableBase
         }
 
         activeInteractor = args.interactorObject;
+        controller?.NotifyHandleTurnStart();
         grabStartAngle = currentAngle;
 
         Transform interactorTransform = activeInteractor.GetAttachTransform(XRInteractable);
