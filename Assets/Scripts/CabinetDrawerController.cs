@@ -16,12 +16,23 @@ public class CabinetDrawerController : MonoBehaviour
     [SerializeField] private float openFraction = 0.7f;
     [Tooltip("Fallback distance in meters if bounds cannot be measured.")]
     [SerializeField] private float fallbackOpenDistance = 0.35f;
+    [Tooltip("Seconds to complete the open/close slide animation.")]
+    [SerializeField] private float slideDuration = 0.7f;
 
     [Header("Optional Audio")]
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip hoverClip;
     [SerializeField] private AudioClip openDrawerClip;
     [SerializeField] private AudioClip closeDrawerClip;
+    [Tooltip("Optional start offset in seconds to skip leading silence in the drawer clip.")]
+    [Min(0f)]
+    [SerializeField] private float clipStartTime = 0.1f;
+    [Tooltip("Optional max playback duration in seconds of source clip (0 = play until end).")]
+    [Min(0f)]
+    [SerializeField] private float clipMaxDuration = 1.1f;
+    [Tooltip("Playback speed / pitch multiplier for the drawer sound.")]
+    [Range(0.5f, 3f)]
+    [SerializeField] private float audioPitch = 1.55f;
 
     private static readonly string[] DrawerKeys = { "Cassetto_1", "Cassetto_2", "Cassetto_3" };
 
@@ -96,8 +107,8 @@ public class CabinetDrawerController : MonoBehaviour
             }
 
             float travel = ComputeDrawerTravelDistance(pivot, outwardDir);
-            drawer.Initialize(outwardDir, travel);
-            drawer.ConfigureDrawerAudio(audioSource, openDrawerClip, closeDrawerClip, hoverClip);
+            drawer.Initialize(outwardDir, travel, slideDuration);
+            drawer.ConfigureDrawerAudio(audioSource, openDrawerClip, closeDrawerClip, hoverClip, clipStartTime, clipMaxDuration, audioPitch);
             wiredCount++;
         }
 

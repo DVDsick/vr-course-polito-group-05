@@ -32,6 +32,17 @@ public class SlidingDoor : MonoBehaviour
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip openClip;
     [SerializeField] private AudioClip closeClip;
+    [Range(0f, 3f)]
+    [SerializeField] private float volumeScale = 1f;
+    [Tooltip("Optional start offset in seconds to skip leading silence in the audio clip.")]
+    [Min(0f)]
+    [SerializeField] private float clipStartTime = 0f;
+    [Tooltip("Optional max playback duration in seconds of source clip (0 = play until end of clip).")]
+    [Min(0f)]
+    [SerializeField] private float clipMaxDuration = 0f;
+    [Tooltip("Playback speed / pitch multiplier for the sliding sound (e.g. 1.67 to fit a 2s clip into a 1.2s slide).")]
+    [Range(0.5f, 3f)]
+    [SerializeField] private float audioPitch = 1f;
 
     private Vector3 closedWorldPos;
     private Vector3 openWorldPos;
@@ -267,9 +278,27 @@ public class SlidingDoor : MonoBehaviour
 
     private void PlayClip(AudioClip clip)
     {
-        if (audioSource != null && clip != null)
+        if (audioSource == null || clip == null) return;
+
+        float pitch = Mathf.Max(0.1f, audioPitch);
+        audioSource.pitch = pitch;
+
+        if (clipStartTime > 0f || clipMaxDuration > 0f)
         {
-            audioSource.PlayOneShot(clip);
+            audioSource.Stop();
+            audioSource.clip = clip;
+            audioSource.time = Mathf.Clamp(clipStartTime, 0f, Mathf.Max(0f, clip.length - 0.01f));
+            audioSource.volume = Mathf.Clamp01(volumeScale);
+            audioSource.Play();
+
+            if (clipMaxDuration > 0f)
+            {
+                audioSource.SetScheduledEndTime(AudioSettings.dspTime + (clipMaxDuration / pitch));
+            }
+        }
+        else
+        {
+            audioSource.PlayOneShot(clip, volumeScale);
         }
     }
 

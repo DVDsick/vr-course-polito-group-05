@@ -67,6 +67,9 @@ public class SafeController : MonoBehaviour
     [Header("Optional Audio")]
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip keyPressClip;
+    [Tooltip("Optional start offset in seconds to trim leading silence from keyPressClip.")]
+    [Min(0f)]
+    [SerializeField] private float keyPressTrimStart = 0.18f;
     [SerializeField] private AudioClip pinCorrectClip;
     [SerializeField] private AudioClip pinErrorClip;
     [SerializeField] private AudioClip handleLockedClip;
@@ -111,6 +114,7 @@ public class SafeController : MonoBehaviour
     private Quaternion doorClosedLocalRotation;
     private Quaternion doorOpenLocalRotation;
     private Coroutine feedbackCoroutine;
+    private AudioClip runtimeKeyPressClip;
 
     public SafeState CurrentState => state;
     public bool IsUnlocked => state != SafeState.Locked;
@@ -140,6 +144,27 @@ public class SafeController : MonoBehaviour
 
         SetLcdScreenColor(lcdIdleBaseColor, lcdIdleEmissionColor);
         RefreshLcdText();
+        PrepareTrimmedKeyPressClip();
+    }
+
+    private void PrepareTrimmedKeyPressClip()
+    {
+        if (keyPressClip == null || keyPressTrimStart <= 0f) return;
+
+        int startSample = Mathf.Clamp(Mathf.RoundToInt(keyPressTrimStart * keyPressClip.frequency), 0, keyPressClip.samples - 1);
+        int remainingSamples = keyPressClip.samples - startSample;
+        if (remainingSamples <= 0) return;
+
+        float[] data = new float[remainingSamples * keyPressClip.channels];
+        if (!keyPressClip.GetData(data, startSample)) return;
+
+        runtimeKeyPressClip = AudioClip.Create(
+            keyPressClip.name + "_Trimmed",
+            remainingSamples,
+            keyPressClip.channels,
+            keyPressClip.frequency,
+            false);
+        runtimeKeyPressClip.SetData(data, 0);
     }
 
     private void Update()
@@ -173,6 +198,11 @@ public class SafeController : MonoBehaviour
         if (buttonHighlightMaterial != null)
         {
             Destroy(buttonHighlightMaterial);
+        }
+        if (runtimeKeyPressClip != null)
+        {
+            Destroy(runtimeKeyPressClip);
+            runtimeKeyPressClip = null;
         }
     }
 
@@ -721,10 +751,12 @@ public class SafeController : MonoBehaviour
 
     private void PlayClip(AudioClip clip)
     {
-        if (audioSource != null && clip != null)
-        {
-            audioSource.PlayOneShot(clip);
-        }
+        if (audioSource == null || clip == null) return;
+
+        AudioClip clipToPlay = (clip == keyPressClip && runtimeKeyPressClip != null)
+            ? runtimeKeyPressClip
+            : clip;
+        audioSource.PlayOneShot(clipToPlay);
     }
 
     private static void DisableBakedLightmapOnMovingPart(Transform target)

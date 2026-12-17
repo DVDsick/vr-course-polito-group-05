@@ -42,6 +42,9 @@ public class GrabbablePhysicsObject : InteractableBase
     [SerializeField] private AudioClip releaseClip;
     [SerializeField] private AudioClip tossClip;
     [SerializeField] private AudioClip impactClip;
+    [SerializeField] private float impactSoundCooldown = 0.2f;
+
+    private float lastImpactSoundTime = -10f;
 
     private Rigidbody rb;
     private XRGrabInteractable xrGrab;
@@ -651,10 +654,12 @@ public class GrabbablePhysicsObject : InteractableBase
     private void OnCollisionEnter(Collision collision)
     {
         if (isHeldDesktop) return;
+        if (Time.time - lastImpactSoundTime < impactSoundCooldown) return;
 
         float impactSpeed = collision.relativeVelocity.magnitude;
         if (impactSpeed > 1.0f)
         {
+            lastImpactSoundTime = Time.time;
             float volume = Mathf.Lerp(0.15f, 1f, Mathf.InverseLerp(1.0f, 6.0f, impactSpeed));
             PlayClip(impactClip, volume);
         }
