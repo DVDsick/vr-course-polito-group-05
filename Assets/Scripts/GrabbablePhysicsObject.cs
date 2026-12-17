@@ -650,9 +650,13 @@ public class GrabbablePhysicsObject : InteractableBase
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (!isHeldDesktop && collision.relativeVelocity.magnitude > 1.2f)
+        if (isHeldDesktop) return;
+
+        float impactSpeed = collision.relativeVelocity.magnitude;
+        if (impactSpeed > 1.0f)
         {
-            PlayClip(impactClip);
+            float volume = Mathf.Lerp(0.15f, 1f, Mathf.InverseLerp(1.0f, 6.0f, impactSpeed));
+            PlayClip(impactClip, volume);
         }
     }
 }

@@ -92,11 +92,11 @@ public abstract class InteractableBase : MonoBehaviour, Interactable
     /// </summary>
     protected abstract void OnInteract();
 
-    protected void PlayClip(AudioClip clip)
+    protected void PlayClip(AudioClip clip, float volumeScale = 1f)
     {
         if (audioSource != null && clip != null)
         {
-            audioSource.PlayOneShot(clip);
+            audioSource.PlayOneShot(clip, Mathf.Clamp01(volumeScale));
         }
     }
 

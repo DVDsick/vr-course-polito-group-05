@@ -19,6 +19,12 @@ public class RigSwitcher : MonoBehaviour
     private FirstPersonController desktopController;
     private XROrigin xrOrigin;
 
+    private void Awake()
+    {
+        isVRActive = startInVR;
+        ApplyRigState();
+    }
+
     private void Start()
     {
         if (desktopRig != null)
@@ -26,9 +32,6 @@ public class RigSwitcher : MonoBehaviour
 
         if (vrRig != null)
             xrOrigin = vrRig.GetComponentInChildren<XROrigin>(true);
-
-        isVRActive = startInVR;
-        ApplyRigState();
 
         var handRotator = GetComponent<XRSimulatorGamepadHandRotator>();
         if (handRotator == null)
