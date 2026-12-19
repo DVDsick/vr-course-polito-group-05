@@ -34,6 +34,7 @@ public class PlayerFootsteps : MonoBehaviour
     private bool hasLastPosition;
     private float notMovingTimer;
     private float lastStartTime = -10f;
+    private AudioClip trimmedLoopClip;
 
     private void Awake()
     {
@@ -45,9 +46,55 @@ public class PlayerFootsteps : MonoBehaviour
             audioSource.playOnAwake = false;
             audioSource.loop = true;
             audioSource.dopplerLevel = 0f;
-            if (footstepLoopClip != null) audioSource.clip = footstepLoopClip;
+
+            AudioClip sourceClip = footstepLoopClip != null ? footstepLoopClip : audioSource.clip;
+            if (sourceClip != null)
+            {
+                trimmedLoopClip = CreateTrimmedLoopClip(sourceClip, startOffset);
+                audioSource.clip = trimmedLoopClip != null ? trimmedLoopClip : sourceClip;
+            }
             audioSource.volume = 0f;
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (trimmedLoopClip != null)
+        {
+            Destroy(trimmedLoopClip);
+            trimmedLoopClip = null;
+        }
+    }
+
+    private static AudioClip CreateTrimmedLoopClip(AudioClip source, float offsetSeconds)
+    {
+        if (source == null || offsetSeconds <= 0.005f) return null;
+
+        int channels = source.channels;
+        int freq = source.frequency;
+        int startSample = Mathf.Clamp(Mathf.RoundToInt(offsetSeconds * freq), 0, source.samples - 1);
+        int remainingSamples = source.samples - startSample;
+        if (remainingSamples <= freq / 20) return null;
+
+        float[] data = new float[remainingSamples * channels];
+        if (!source.GetData(data, startSample)) return null;
+
+        // 5 ms micro-fade at both ends so the loop boundary never clicks
+        int fadeSamples = Mathf.Min(Mathf.RoundToInt(0.005f * freq), remainingSamples / 4);
+        for (int i = 0; i < fadeSamples; i++)
+        {
+            float gain = (float)i / fadeSamples;
+            int tailIdx = remainingSamples - 1 - i;
+            for (int c = 0; c < channels; c++)
+            {
+                data[i * channels + c] *= gain;
+                data[tailIdx * channels + c] *= gain;
+            }
+        }
+
+        AudioClip trimmed = AudioClip.Create(source.name + "_SeamlessLoop", remainingSamples, channels, freq, false);
+        trimmed.SetData(data, 0);
+        return trimmed;
     }
 
     private void OnEnable()
@@ -95,7 +142,9 @@ public class PlayerFootsteps : MonoBehaviour
             {
                 if (Time.time - lastStartTime >= minRestartInterval)
                 {
-                    audioSource.time = Mathf.Clamp(startOffset, 0f, Mathf.Max(0f, audioSource.clip.length - 0.01f));
+                    audioSource.time = trimmedLoopClip != null
+                        ? 0f
+                        : Mathf.Clamp(startOffset, 0f, Mathf.Max(0f, audioSource.clip.length - 0.01f));
                     audioSource.volume = maxVolume;
                     audioSource.Play();
                     lastStartTime = Time.time;

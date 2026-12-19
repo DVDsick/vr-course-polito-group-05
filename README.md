@@ -81,7 +81,7 @@ Generated through Blender and texture scripts written with Gemini and Claude:
 | `Safe_Wall_Body` (`SafePuzzleController`) | Keypad beep, PIN accepted chime, PIN/locked error beep, handle turn & re-lock click, safe door open & close | `SFX` |
 | Office doors & counter access gates (`Door`, `Door.001`, `Sportello_Accesso_DX/SX_HingePivot`) | Door open and close sound | `SFX` |
 | Entrance sliding door (`Window.R.005`) | Automatic sliding glass door sound | `SFX` |
-| Player locomotion (`PlayerFootsteps`) | Footstep sound paced to movement speed | `SFX` |
+| Player locomotion (`PlayerFootsteps`) | Wood footstep loop paced to movement speed | `SFX` |
 
 ### Physics behavior
 - **What it is:** Dynamic rigidbody grabbing, dropping, throwing, falling, and velocity-scaled collision impacts.

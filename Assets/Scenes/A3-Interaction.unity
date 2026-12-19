@@ -439,11 +439,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerFootsteps
   audioSource: {fileID: 879178000}
-  footstepLoopClip: {fileID: 8300000, guid: ffd2d03e757aa08448f7a7c398877671, type: 3}
-  maxVolume: 0.6
+  footstepLoopClip: {fileID: 8300000, guid: 747d8cac9b8781b4b8638e08d7b34a74, type: 3}
+  maxVolume: 0.35
   minMoveSpeed: 0.2
   fadeOutSpeed: 14
-  startOffset: 0.05
+  startOffset: 0.59471655
   stopGraceTime: 0.15
   minRestartInterval: 0.45
 --- !u!82 &879178000
@@ -457,7 +457,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: -467628244274051131, guid: 30d0c1e579e5db64c9a515a0eb59c5d9, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: ffd2d03e757aa08448f7a7c398877671, type: 3}
+  m_Resource: {fileID: 8300000, guid: 747d8cac9b8781b4b8638e08d7b34a74, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 0
   m_Pitch: 1
@@ -843,11 +843,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerFootsteps
   audioSource: {fileID: 1198772412}
-  footstepLoopClip: {fileID: 8300000, guid: ffd2d03e757aa08448f7a7c398877671, type: 3}
-  maxVolume: 0.6
+  footstepLoopClip: {fileID: 8300000, guid: 747d8cac9b8781b4b8638e08d7b34a74, type: 3}
+  maxVolume: 0.35
   minMoveSpeed: 0.2
   fadeOutSpeed: 14
-  startOffset: 0.05
+  startOffset: 0.59471655
   stopGraceTime: 0.15
   minRestartInterval: 0.45
 --- !u!82 &1198772412
@@ -861,7 +861,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: -467628244274051131, guid: 30d0c1e579e5db64c9a515a0eb59c5d9, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: ffd2d03e757aa08448f7a7c398877671, type: 3}
+  m_Resource: {fileID: 8300000, guid: 747d8cac9b8781b4b8638e08d7b34a74, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 0
   m_Pitch: 1
