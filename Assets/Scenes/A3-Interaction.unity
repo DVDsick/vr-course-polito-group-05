@@ -442,7 +442,10 @@ MonoBehaviour:
   footstepLoopClip: {fileID: 8300000, guid: ffd2d03e757aa08448f7a7c398877671, type: 3}
   maxVolume: 0.6
   minMoveSpeed: 0.2
-  fadeSpeed: 10
+  fadeOutSpeed: 14
+  startOffset: 0.05
+  stopGraceTime: 0.15
+  minRestartInterval: 0.45
 --- !u!82 &879178000
 AudioSource:
   m_ObjectHideFlags: 0
@@ -612,7 +615,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1717954561962503726, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 15.33
+      value: 13.7
       objectReference: {fileID: 0}
     - target: {fileID: 1717954561962503726, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_LocalPosition.y
@@ -843,7 +846,10 @@ MonoBehaviour:
   footstepLoopClip: {fileID: 8300000, guid: ffd2d03e757aa08448f7a7c398877671, type: 3}
   maxVolume: 0.6
   minMoveSpeed: 0.2
-  fadeSpeed: 10
+  fadeOutSpeed: 14
+  startOffset: 0.05
+  stopGraceTime: 0.15
+  minRestartInterval: 0.45
 --- !u!82 &1198772412
 AudioSource:
   m_ObjectHideFlags: 0

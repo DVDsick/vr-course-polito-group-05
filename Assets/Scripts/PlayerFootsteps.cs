@@ -16,13 +16,24 @@ public class PlayerFootsteps : MonoBehaviour
 
     [Header("Movement Detection")]
     [Tooltip("Minimum horizontal speed (m/s) before footsteps play.")]
-    [SerializeField] private float minMoveSpeed = 0.2f;
-    [Tooltip("How fast volume fades in/out when starting or stopping.")]
-    [SerializeField] private float fadeSpeed = 10f;
+    [SerializeField] private float minMoveSpeed = 0.15f;
+    [Tooltip("How fast volume fades out when stopping.")]
+    [SerializeField] private float fadeOutSpeed = 12f;
+    [Tooltip("Start offset in seconds to skip leading silence on the first step.")]
+    [Min(0f)]
+    [SerializeField] private float startOffset = 0.05f;
+    [Tooltip("Grace period (seconds) before stopping when direction changes or keys are tapped.")]
+    [Min(0f)]
+    [SerializeField] private float stopGraceTime = 0.15f;
+    [Tooltip("Minimum time (seconds) between step restarts when rapidly tapping movement keys.")]
+    [Min(0f)]
+    [SerializeField] private float minRestartInterval = 0.45f;
 
     private CharacterController characterController;
     private Vector3 lastPosition;
     private bool hasLastPosition;
+    private float notMovingTimer;
+    private float lastStartTime = -10f;
 
     private void Awake()
     {
@@ -42,6 +53,7 @@ public class PlayerFootsteps : MonoBehaviour
     private void OnEnable()
     {
         hasLastPosition = false;
+        notMovingTimer = 0f;
     }
 
     private void OnDisable()
@@ -76,16 +88,36 @@ public class PlayerFootsteps : MonoBehaviour
         bool grounded = characterController == null || !characterController.enabled || characterController.isGrounded;
         bool isMoving = grounded && horizontalSpeed >= minMoveSpeed;
 
-        float targetVolume = isMoving ? maxVolume : 0f;
-        audioSource.volume = Mathf.MoveTowards(audioSource.volume, targetVolume, fadeSpeed * dt);
-
-        if (audioSource.volume > 0.005f)
+        if (isMoving)
         {
-            if (!audioSource.isPlaying) audioSource.Play();
+            notMovingTimer = 0f;
+            if (!audioSource.isPlaying)
+            {
+                if (Time.time - lastStartTime >= minRestartInterval)
+                {
+                    audioSource.time = Mathf.Clamp(startOffset, 0f, Mathf.Max(0f, audioSource.clip.length - 0.01f));
+                    audioSource.volume = maxVolume;
+                    audioSource.Play();
+                    lastStartTime = Time.time;
+                }
+            }
+            else
+            {
+                audioSource.volume = maxVolume;
+            }
         }
         else if (audioSource.isPlaying)
         {
-            audioSource.Pause();
+            notMovingTimer += dt;
+            if (notMovingTimer >= stopGraceTime)
+            {
+                audioSource.volume = Mathf.MoveTowards(audioSource.volume, 0f, fadeOutSpeed * dt);
+                if (audioSource.volume <= 0.005f)
+                {
+                    audioSource.Stop();
+                    audioSource.volume = 0f;
+                }
+            }
         }
     }
 }

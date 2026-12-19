@@ -14,10 +14,14 @@ public abstract class InteractableBase : MonoBehaviour, Interactable
 
     [Header("Hover Signal (VR & Desktop)")]
     [SerializeField] private bool enableHoverHighlight = true;
-    [SerializeField] private Color hoverTintColor = new Color(1f, 0.92f, 0.45f, 1f);
+    [Tooltip("Automatically picks between primary (Poste Yellow) and alternate (Poste Blue) for best contrast against each object's color.")]
+    [SerializeField] private bool autoContrastPalette = true;
+    [SerializeField] private Color hoverTintColor = new Color(1.000f, 0.824f, 0.259f, 1f); // Poste Giallo (#FFD242)
+    [SerializeField] private Color alternateHoverTintColor = new Color(0.263f, 0.608f, 1.000f, 1f); // Poste Blu (#439BFF)
     [Range(0f, 1f)]
-    [SerializeField] private float hoverTintStrength = 0.45f;
-    [SerializeField] private Color hoverEmissionColor = new Color(0.25f, 0.22f, 0.05f, 1f);
+    [SerializeField] private float hoverTintStrength = 0.55f;
+    [SerializeField] private Color hoverEmissionColor = new Color(0.30f, 0.24f, 0.06f, 1f);
+    [SerializeField] private Color alternateHoverEmissionColor = new Color(0.08f, 0.22f, 0.40f, 1f);
     [Tooltip("Optional explicit renderers to highlight. Auto-discovers child Renderers when empty.")]
     [SerializeField] private Renderer[] highlightRenderers;
 
@@ -155,20 +159,39 @@ public abstract class InteractableBase : MonoBehaviour, Interactable
             }
 
             rend.GetPropertyBlock(propertyBlock);
+            bool useAlternate = autoContrastPalette && ShouldUseAlternateColor(baseColors[i]);
+            Color activeTint = useAlternate ? alternateHoverTintColor : hoverTintColor;
+            Color activeEmission = useAlternate ? alternateHoverEmissionColor : hoverEmissionColor;
+
             int propId = baseColorPropertyIds[i];
             if (propId != 0)
             {
-                Color blended = Color.Lerp(baseColors[i], hoverTintColor, hoverTintStrength);
+                Color blended = Color.Lerp(baseColors[i], activeTint, hoverTintStrength);
                 propertyBlock.SetColor(propId, blended);
             }
 
             if (rend.sharedMaterial != null && rend.sharedMaterial.HasProperty(EmissionColorId))
             {
-                propertyBlock.SetColor(EmissionColorId, hoverEmissionColor);
+                propertyBlock.SetColor(EmissionColorId, activeEmission);
             }
 
             rend.SetPropertyBlock(propertyBlock);
         }
+    }
+
+    private bool ShouldUseAlternateColor(Color baseColor)
+    {
+        float distPrimary = ColorDistanceSq(baseColor, hoverTintColor);
+        float distAlternate = ColorDistanceSq(baseColor, alternateHoverTintColor);
+        return distAlternate > distPrimary;
+    }
+
+    private static float ColorDistanceSq(Color a, Color b)
+    {
+        float dr = a.r - b.r;
+        float dg = a.g - b.g;
+        float db = a.b - b.b;
+        return dr * dr + dg * dg + db * db;
     }
 
     private void BindXRInteractable()

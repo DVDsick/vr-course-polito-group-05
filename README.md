@@ -24,6 +24,10 @@ The building (`Post office.fbx`), counters, desks, shelves, parcel boxes, safe, 
 - **Starter Assets - First Person Character Controller**: [Unity Asset Store](https://assetstore.unity.com/packages/3d/characters/first-person-third-person-character-controllers-196526) (used for the desktop fallback)
 - **Graphy** by Tayx: [GitHub](https://github.com/Tayx94/graphy) (runtime FPS/memory monitor)
 - **In-game Debug Console** by yasirkula: [GitHub](https://github.com/yasirkula/UnityIngameDebugConsole) (in-game log viewer)
+- **Meta XR Audio SDK (`com.meta.xr.sdk.audio`)**: Unity Asset Store / Meta XR Audio spatializer plugin (HRTF binaural 3D spatialization)
+
+### External Audio Assets
+- All external sound effects, ambience, and background music (SFXMint, Pixabay, Freesound) are documented with full source URLs, licenses, attributions, and modifications in [`Assets/Audio/CREDITS.md`](Assets/Audio/CREDITS.md).
 
 ### AI-Generated Models & Textures
 Generated through Blender and texture scripts written with Gemini and Claude:
@@ -61,3 +65,50 @@ Generated through Blender and texture scripts written with Gemini and Claude:
 - **Xbox controller (VR Simulator):** Left Stick = Move, Right Stick = Turn, **LT / RT** = Left / Right Select & Grab, **LB / RB** = Activate / UI Press, hold **L3 / R3 + Stick** = rotate Left / Right hand, **D-Pad Up / Down** = pitch camera, **Y** = reset hands, **A** = Jump / Stand up from chair, **X** = switch VR / Desktop.
 - **Desktop FPS (`F1`):** `WASD` + Mouse look, `E` / Left-Click = Interact / Grab, `E` / Right-Click = Place / Drop, `G` / Left-Click = Throw.
 - **Safe PIN:** `1234` then `✓`, then rotate the handle to open the door.
+
+## Assignment 4: Responsive Feedback
+
+**Scene to open:** `Assets/Scenes/A4-Feedback.unity`  
+**Built on:** A3 scene (`A4-Feedback.unity` automatically loads `A3-Interaction`, `A2-Environment`, and `A2-Lighting`), adding 3D spatialized audio on every interaction, physics collision sound, a full Audio Mixer soundscape, and visual polish.
+
+### Audio on interactions
+| Interaction (object) | Sound | Mixer group |
+| --- | --- | --- |
+| `box` (warehouse parcel) | Cardboard grab and velocity-scaled collision thud | `SFX` |
+| `DeskAloe` (counter plant) | Ceramic pot pickup and velocity-scaled impact sound | `SFX` |
+| `sedia_cafe1`-`4`, `Sedia_capo`, `Sedia_Operatore_1`-`4_Pivot` (Chairs) | Chair squeak on sitting down and standing up | `SFX` |
+| `cassettiera_chiusa` (`Cassetto_1`-`3`) | Drawer slide open and close sound | `SFX` |
+| `Safe_Wall_Body` (`SafePuzzleController`) | Keypad beep, PIN accepted chime, PIN/locked error beep, handle turn & re-lock click, safe door open & close | `SFX` |
+| Office doors & counter access gates (`Door`, `Door.001`, `Sportello_Accesso_DX/SX_HingePivot`) | Door open and close sound | `SFX` |
+| Entrance sliding door (`Window.R.005`) | Automatic sliding glass door sound | `SFX` |
+| Player locomotion (`PlayerFootsteps`) | Footstep sound paced to movement speed | `SFX` |
+
+### Physics behavior
+- **What it is:** Dynamic rigidbody grabbing, dropping, throwing, falling, and velocity-scaled collision impacts.
+- **Where it lives:** `box` (warehouse) and `DeskAloe` (counter) in `Assets/Scenes/A2-Environment.unity`.
+- **Linked to an interaction?** Yes - linked to the VR (`XRGrabInteractable`) and Desktop (`DesktopRaycaster` + `GrabbablePhysicsObject`) grab/drop/throw interaction.
+- **How to see it:** Grab `DeskAloe` on the counter or `box` in the warehouse, then drop or throw it (`LT/RT` in VR; `E` / Left-Click to grab, `G` / Left-Click to throw, `E` / Right-Click to drop in Desktop mode).
+
+### Sequenced animation (at least two chained steps)
+- **What it is:** Multi-step PIN safe unlocking and opening sequence (plus reverse closing and re-locking).
+- **Steps, in order:**
+  1. Enter the PIN (`1234`) and press `✓` on `Safe_Numpad_Panel` - the LCD switches to green `OPEN`, plays the chime, and unlocks the handle.
+  2. Rotate `Safe_Rotary_Handle` past the unlock threshold - plays the latch click and releases the door.
+  3. `Safe_Door` swings open smoothly while playing the safe door sound (selecting the open door closes it, then turning the handle back re-locks it).
+- **Built with:** Code-driven state machine (`SafeController`, `SafeRotaryHandle`, `SafeDoorInteractable`).
+- **Linked to an interaction?** Yes - linked to the safe keypad, rotary handle, and door interactions.
+- **How to see it:** Go to the back office, enter `1234` + `✓` on `Safe_Wall_Body`, then turn `Safe_Rotary_Handle` to watch the handle rotate and `Safe_Door` swing open.
+
+### Soundscape
+- **Audio Mixer asset:** `Assets/Audio/AudioMixer.mixer`
+- **Groups:** `Master` -> `Soundtrack`, `SFX`, `EnvironmentEffects`, `Voice`.
+- **Ambience:** Continuous office room tone (`room_tone_office.mp3` on `EnvironmentEffects`) and soft elevator background music (`office_background_music.mp3` on `Soundtrack`), plus three room `AudioReverbZone`s (`ReverbZone_MainHall`, `ReverbZone_BossOffice`, `ReverbZone_Warehouse`) and `DoorLowPassOcclusion` behind closed doors.
+- **Object sound effects (beyond interactions):** `distributore_caffe_con_bicchiere` (coffee machine) plays a 3D spatialized compressor hum (`vending_machine_compressor.mp3` on `EnvironmentEffects`) when standing nearby.
+- **Snapshots (optional):** `MainHall` (start), `BossOffice`, and `Warehouse`, blended automatically via `AudioZoneTrigger` as the player moves between rooms.
+
+### Notes for the reviewer
+- Double-click **`Assets/Scenes/A4-Feedback.unity`** and press **Play** (no manual steps required; all scenes are in Build Settings).
+- Headphones are recommended for **Meta XR Audio** 3D spatialization.
+- Controls are the same as A3 (`F1` or Xbox **X** switches VR / Desktop; Safe PIN is `1234` + `✓`).
+- Press **`O`** in Desktop mode to toggle the cartoon outline filter on/off.
+- Full audio credits and licenses are in [`Assets/Audio/CREDITS.md`](Assets/Audio/CREDITS.md).

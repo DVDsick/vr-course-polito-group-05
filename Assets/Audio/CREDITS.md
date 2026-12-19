@@ -1,14 +1,21 @@
-# Audio Credits — Sportello 3
+# Audio Credits - Sportello 3
 
-List every audio file added under `Assets/Audio/` with its author, source URL, license, and any modifications made (e.g., trimmed, normalized, converted to mono).
+Every audio file currently loaded under `Assets/Audio/`, with its source, license, attribution text, download date, and any modifications made in Unity.
 
-| File | Category | Author / Creator | Source URL | License | Notes / Modifications |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `SFX/Doors/SFX_Door_Open_01.wav` | SFX | *(placeholder)* | *(link)* | *(e.g. CC0 / CC-BY 4.0)* | *(e.g. trimmed silence, mono)* |
-| `SFX/Drawers/SFX_Drawer_Open_01.wav` | SFX | | | | |
-| `SFX/Safe/SFX_Safe_Keypad_01.wav` | SFX | | | | |
-| `SFX/Chairs/SFX_Chair_Sit_01.wav` | SFX | | | | |
-| `SFX/Grabbables/SFX_Grab_Impact_01.wav` | SFX | | | | |
-| `Ambience/AMB_PostOffice_Loop_01.wav` | Ambience | | | | |
-| `Music/MUS_WaitingRoom_Loop_01.wav` | Music | | | | |
-| `Voice/VO_Announcement_01.wav` | Voice | | | | |
+| Sound | File | Category | Source | Link | License | Credit text | Download Date | Notes / Modifications |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Passi del protagonista | `Ambience/passi_protagonista.mp3` | Ambience / SFX | SFXMint | https://sfxmint.com/sounds/footsteps-concrete-82 | CC0 1.0 (Public Domain) | No attribution required | 15/12/2026 | Force to Mono, Decompress on Load |
+| Suono di sottofondo ufficio | `Ambience/room_tone_office.mp3` | Ambience | Pixabay - freesound_community | https://pixabay.com/sound-effects/technology-room-tone-office-12-59350/ | Pixabay Content License | Attribution not required | 19/12/2026 | Stereo, Streaming, looping 2D ambience (`EnvironmentEffects`) |
+| Ronzio macchinetta del caffè | `Ambience/vending_machine_compressor.mp3` | Ambience / Object | Pixabay - Alex_jauk | https://pixabay.com/sound-effects/technology-vending-machine-compressor-199394/ | Pixabay Content License | Attribution not required | 19/12/2026 | Force to Mono, Streaming, looping 3D spatialized on `distributore_caffe_con_bicchiere` |
+| Musica di sottofondo ufficio | `Music/office_background_music.mp3` | Music | Pixabay - andriih | https://pixabay.com/music/elevator-music-elevator-elevator-music-599228/ | Pixabay Content License | Attribution not required | 17/12/2026 | Stereo, Streaming, looping 2D music (`Soundtrack`) |
+| Seduta / alzata sedia | `SFX/Chairs/chair_squeak.wav` | SFX | Freesound - Alexsani | https://freesound.org/people/Alexsani/sounds/117289/ | CC0 1.0 | No attribution required | 19/12/2026 | Force to Mono, Decompress on Load, 3D spatialized on all 9 chairs |
+| Apertura porta classica | `SFX/Doors/apertura_porta_2.mp3` | SFX | SFXMint | https://sfxmint.com/dl/door-open-01.mp3 | CC0 1.0 | No attribution required | 15/12/2026 | Force to Mono, Decompress on Load, 3D spatialized on hinged doors and counter gates |
+| Apertura porta scorrevole | `SFX/Doors/apertura_porta_scorrevole.mp3` | SFX | Pixabay - iiviiay (Freesound) | https://pixabay.com/sound-effects/household-door-slide-open-98187/ | Pixabay Content License | Attribution not required | 15/12/2026 | Force to Mono, Decompress on Load; runtime start offset (`1.55 s`), max duration (`2.0 s`), pitch `1.667x` to sync with `1.2 s` slide |
+| Apertura / chiusura cassetto | `SFX/Drawers/apertura_cassetto.mp3` | SFX | SFXMint | https://sfxmint.com/sounds/drawer-03 | CC0 1.0 | No attribution required | 15/12/2026 | Force to Mono, Decompress on Load; runtime start offset (`0.1 s`), pitch `1.55x` to sync with `0.7 s` slide |
+| Caduta / presa pacco | `SFX/Grabbables/caduta_pacco.mp3` | SFX | SFXMint | https://sfxmint.com/sounds/cardboard-box | CC0 1.0 | No attribution required | 15/12/2026 | Force to Mono, Decompress on Load, velocity-scaled collision audio on `box` |
+| Impatto / presa vaso pianta | `SFX/Grabbables/plant_pot_impact.wav` | SFX | Freesound - Didi0508 | https://freesound.org/people/Didi0508/sounds/542100/ | CC BY-NC 4.0 | "Plant pot.wav" by Didi0508 (Freesound), CC BY-NC 4.0 | 19/12/2026 | Extracted single `0.45 s` impact hit from `plant_pot.wav` (`5.48 s`), converted to Mono, normalized, Decompress on Load (`DeskAloe`) |
+| PIN corretto cassaforte (access granted beep) | `SFX/Safe/access_granted_beep.wav` | SFX | Freesound - Qvantor | https://freesound.org/people/Qvantor/sounds/883504/ | CC0 1.0 | No attribution required | 17/12/2026 | Force to Mono, Decompress on Load |
+| Apertura / chiusura cassaforte | `SFX/Safe/apertura_cassaforte.mp3` | SFX | Pixabay - GodofPH (Freesound) | https://pixabay.com/sound-effects/household-door-unlock-92281/ | Pixabay Content License | Attribution not required | 15/12/2026 | Force to Mono, Decompress on Load |
+| Errore PIN / maniglia bloccata cassaforte | `SFX/Safe/corrupted_error_beep.wav` | SFX | Freesound - Qvantor | https://freesound.org/people/Qvantor/sounds/881748/ | CC0 1.0 | No attribution required | 17/12/2026 | Force to Mono, Decompress on Load |
+| Premuta tasto tastierino cassaforte | `SFX/Safe/tastiero_cassaforte.mp3` | SFX | Pixabay - DRAGON-STUDIO | https://pixabay.com/sound-effects/film-special-effects-single-keypad-beep-433456/ | Pixabay Content License | Attribution not required | 17/12/2026 | Force to Mono, Decompress on Load; `0.18 s` leading silence trimmed at runtime in `SafeController` |
+| Maniglia / ribloccaggio cassaforte | `SFX/Safe/unlock_safe.mp3` | SFX | Pixabay - freesound_community | https://pixabay.com/sound-effects/film-special-effects-unlock-deadbolt-102497/ | Pixabay Content License | Attribution not required | 19/12/2026 | Force to Mono, Decompress on Load |
