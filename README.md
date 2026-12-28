@@ -19,6 +19,9 @@ The building (`Post office.fbx`), counters, desks, shelves, parcel boxes, safe, 
 ### External 3D Assets
 - **Desk aloe plant (`DeskAloe.fbx`)**: free model from [Sketchfab](https://sketchfab.com/).
 
+### External Fonts
+- **Pixelzone (`Assets/Fonts/Pixelzone.ttf`)**: free font from [1001 Fonts](https://www.1001fonts.com/pixelzone-font.html) (CC0 1.0 Universal), used for the coffee machine digital display and the safe LCD (`Assets/Fonts/CoffeeDisplay_Pixelzone.asset`).
+
 ### External Unity Packages & Tools
 - **XR Interaction Toolkit Starter Assets & XR Interaction Simulator**: [Unity Package Manager](https://docs.unity3d.com/Packages/com.unity.xr.interaction.toolkit@3.3/manual/index.html)
 - **Starter Assets - First Person Character Controller**: [Unity Asset Store](https://assetstore.unity.com/packages/3d/characters/first-person-third-person-character-controllers-196526) (used for the desktop fallback)
@@ -34,7 +37,7 @@ Generated through Blender and texture scripts written with Gemini and Claude:
 - Ticket dispenser (`ticket_despenser.fbx`)
 - Printer (`Stampante.fbx`)
 - Drawers (`cassettiera_chiusa.fbx`, `cassettiera_aperta.fbx`)
-- Coffee machine (`distributore_caffe_con_bicchiere.fbx`)
+- Coffee machine (`distributore_caffe_v2.fbx`)
 - Chairs (`sedia_operatore.fbx`, `sedia_cafe_fix.fbx`, `sedia_capo.fbx`, `sedie_filafbx.fbx`)
 - Wall texture (`Poste_LowPoly_*`)
 
@@ -57,6 +60,7 @@ Generated through Blender and texture scripts written with Gemini and Claude:
 | `Sedia_Op` (x4), `sedia_cafe1`-`4`, `Sedia_capo` (Chairs) | `XRSimpleInteractable` (`ChairSeat`) | Moves the player onto the seat facing forward, lowers eye height, clamps desktop head yaw to `-90°..+90°`, and stands back up in a clear spot when moving/jumping (`WASD` / `Space` / Left Stick / `A` / `B`) or selecting the chair again. |
 | `cassettiera_chiusa` (`Cassetto_1`, `Cassetto_2`, `Cassetto_3`) | `XRSimpleInteractable` (`CabinetDrawerController` + `CabinetDrawer`) | Groups each drawer and handle under a pivot and slides the drawer open or closed when selected. |
 | `Safe_Wall_Body` (`Safe_Numpad_Panel`, `Safe_Rotary_Handle`, `Safe_Door`, back office) | `XRSimpleInteractable` (`SafeController`, `SafeKeypadButton`, `SafeRotaryHandle`, `SafeDoorInteractable`) | Working PIN safe: press the 0-9 / `✕` / `✓` keys with live World Space TMP LCD output (`ERR` / `OPEN`), unlock with **`1234`** + `✓`, turn `Safe_Rotary_Handle` past the threshold to open `Safe_Door`, then select `Safe_Door` to close it and turn the handle back to lock. |
+| `distributore_caffe_v2` (`CoffeeMachine_Button`, `CoffeeMachine_Cup`, back office) | `XRSimpleInteractable` + `XRGrabInteractable` (`CoffeeMachineController`, `CoffeeMachineButton`, `CoffeeCup`, `GrabbablePhysicsObject`) | Interactive coffee vending machine: press the red button to drop a cup into the open niche, pour coffee with tapering stream, 3D low-poly steam cubes, blinking LED, and live English LCD display (`READY` / `BREWING...` / `COFFEE READY`), then grab the cup and drink it (**`F`** on Desktop or bring to mouth in VR) with a dynamic gravity-leveled liquid mesh. |
 | Office door handles (`DoorHandle` -> `HingedDoor`) *(extra navigation)* | `XRSimpleInteractable` (`DoorHandle` + `HingedDoor`) | Extra navigation between rooms (not counted among the required non-door interactions): selecting the handle swings the door open or closed. |
 
 ### Notes for the reviewer
@@ -79,6 +83,7 @@ Generated through Blender and texture scripts written with Gemini and Claude:
 | `sedia_cafe1`-`4`, `Sedia_capo`, `Sedia_Operatore_1`-`4_Pivot` (Chairs) | Chair squeak on sitting down and standing up | `SFX` |
 | `cassettiera_chiusa` (`Cassetto_1`-`3`) | Drawer slide open and close sound | `SFX` |
 | `Safe_Wall_Body` (`SafePuzzleController`) | Keypad beep, PIN accepted chime, PIN/locked error beep, handle turn & re-lock click, safe door open & close | `SFX` |
+| `distributore_caffe_v2` (`CoffeeMachineController`, `CoffeeCup`) | Button press beep, cup drop/release/impact, coffee brewing, ready chime, error beep (`TAKE CUP`), drinking sip | `SFX` |
 | Office doors & counter access gates (`Door`, `Door.001`, `Sportello_Accesso_DX/SX_HingePivot`) | Door open and close sound | `SFX` |
 | Entrance sliding door (`Window.R.005`) | Automatic sliding glass door sound | `SFX` |
 | Player locomotion (`PlayerFootsteps`) | Wood footstep loop paced to movement speed | `SFX` |
@@ -103,7 +108,7 @@ Generated through Blender and texture scripts written with Gemini and Claude:
 - **Audio Mixer asset:** `Assets/Audio/AudioMixer.mixer`
 - **Groups:** `Master` -> `Soundtrack`, `SFX`, `EnvironmentEffects`, `Voice`.
 - **Ambience:** Continuous office room tone (`room_tone_office.mp3` on `EnvironmentEffects`) and soft elevator background music (`office_background_music.mp3` on `Soundtrack`), plus three room `AudioReverbZone`s (`ReverbZone_MainHall`, `ReverbZone_BossOffice`, `ReverbZone_Warehouse`) and `DoorLowPassOcclusion` behind closed doors.
-- **Object sound effects (beyond interactions):** `distributore_caffe_con_bicchiere` (coffee machine) plays a 3D spatialized compressor hum (`vending_machine_compressor.mp3` on `EnvironmentEffects`) when standing nearby.
+- **Object sound effects (beyond interactions):** `distributore_caffe_v2` (coffee machine) plays a 3D spatialized compressor hum (`vending_machine_compressor.mp3` on `EnvironmentEffects`) when standing nearby.
 - **Snapshots (optional):** `MainHall` (start), `BossOffice`, and `Warehouse`, blended automatically via `AudioZoneTrigger` as the player moves between rooms.
 
 ### Notes for the reviewer

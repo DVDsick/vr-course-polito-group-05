@@ -47,6 +47,7 @@ public class SafeController : MonoBehaviour
     [SerializeField] private float doorSwingSpeed = 135f;
 
     [Header("LCD Visuals")]
+    [SerializeField] private TMP_FontAsset lcdFont;
     [SerializeField] private string idlePlaceholder = "----";
     [SerializeField] private string unlockedText = "OPEN";
     [SerializeField] private string awaitingRelockText = "TURN";
@@ -449,6 +450,7 @@ public class SafeController : MonoBehaviour
             lcdText = existingCanvas.GetComponentInChildren<TextMeshProUGUI>(true);
             if (lcdText != null)
             {
+                if (lcdFont != null) lcdText.font = lcdFont;
                 lcdText.color = lcdTextColor;
                 return;
             }
@@ -467,7 +469,7 @@ public class SafeController : MonoBehaviour
         scaler.dynamicPixelsPerUnit = 10f;
 
         RectTransform canvasRect = canvasObj.GetComponent<RectTransform>();
-        const float canvasPixelHeight = 110f;
+        const float canvasPixelHeight = 160f;
         float uniformScale = (LcdHeight * s) / canvasPixelHeight;
         canvasRect.sizeDelta = new Vector2((LcdWidth * s) / uniformScale, canvasPixelHeight);
         canvasRect.localScale = new Vector3(uniformScale, uniformScale, uniformScale);
@@ -478,26 +480,27 @@ public class SafeController : MonoBehaviour
         RectTransform textRect = textObj.AddComponent<RectTransform>();
         textRect.anchorMin = Vector2.zero;
         textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = new Vector2(12f, 4f);
-        textRect.offsetMax = new Vector2(-12f, -4f);
+        textRect.offsetMin = new Vector2(4f, -4f);
+        textRect.offsetMax = new Vector2(-4f, 4f);
 
         lcdText = textObj.AddComponent<TextMeshProUGUI>();
+        if (lcdFont != null) lcdText.font = lcdFont;
         lcdText.alignment = TextAlignmentOptions.Center;
         lcdText.enableAutoSizing = true;
-        lcdText.fontSizeMin = 18f;
-        lcdText.fontSizeMax = 82f;
-        lcdText.fontStyle = FontStyles.Bold;
-        lcdText.characterSpacing = 8f;
+        lcdText.fontSizeMin = 30f;
+        lcdText.fontSizeMax = 160f;
+        lcdText.fontStyle = FontStyles.Normal;
+        lcdText.characterSpacing = 14f;
         lcdText.color = lcdTextColor;
         lcdText.faceColor = lcdTextColor;
         lcdText.raycastTarget = false;
         lcdText.text = idlePlaceholder;
 
-        // Keep SDF edges sharp with zero dilation/softness halo.
+        // Slight SDF face dilation improves readability while preserving sharp corners (no faux-bold rounding).
         if (lcdText.fontMaterial != null)
         {
             if (lcdText.fontMaterial.HasProperty(ShaderUtilities.ID_FaceDilate))
-                lcdText.fontMaterial.SetFloat(ShaderUtilities.ID_FaceDilate, 0f);
+                lcdText.fontMaterial.SetFloat(ShaderUtilities.ID_FaceDilate, 0.08f);
             if (lcdText.fontMaterial.HasProperty(ShaderUtilities.ID_OutlineSoftness))
                 lcdText.fontMaterial.SetFloat(ShaderUtilities.ID_OutlineSoftness, 0f);
         }

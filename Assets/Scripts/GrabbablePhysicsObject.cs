@@ -60,12 +60,42 @@ public class GrabbablePhysicsObject : InteractableBase
     private Vector3 grabStartPos;
     private Vector3 heldLocalPosition;
     private Quaternion heldLocalRotation;
+    private Vector3 desktopVisualPosOffset;
+    private Quaternion desktopVisualRotOffset = Quaternion.identity;
+    private bool useDesktopPoseOverride;
+    private Vector3 desktopOverrideLocalPos;
+    private Quaternion desktopOverrideLocalRot = Quaternion.identity;
     private float cachedPivotBottomOffset = 0.2f;
     private float cachedBoundsRadius = 0.25f;
     private readonly Collider[] overlapBuffer = new Collider[24];
 
+    public bool IsHeldDesktop => isHeldDesktop;
+    public bool IsHeldVR => xrGrab != null && xrGrab.isSelected;
+    public bool IsHeld => isHeldDesktop || IsHeldVR;
+    public Camera DesktopHoldCamera => desktopHoldCamera;
     public override bool CanInteract => !isHeldDesktop && base.CanInteract;
     protected override bool InvokeInteractOnXRSelect => false;
+
+    public void SetDesktopHoldVisualOffset(Vector3 cameraSpacePosOffset, Quaternion localRotOffset)
+    {
+        desktopVisualPosOffset = cameraSpacePosOffset;
+        desktopVisualRotOffset = localRotOffset;
+    }
+
+    public void SetDesktopPoseOverride(bool active, Vector3 cameraLocalPos, Quaternion cameraLocalRot)
+    {
+        useDesktopPoseOverride = active;
+        desktopOverrideLocalPos = cameraLocalPos;
+        desktopOverrideLocalRot = cameraLocalRot;
+    }
+
+    public void ConfigurePropAudio(AudioClip grab = null, AudioClip release = null, AudioClip toss = null, AudioClip impact = null)
+    {
+        if (grab != null) grabClip = grab;
+        if (release != null) releaseClip = release;
+        if (toss != null) tossClip = toss;
+        if (impact != null) impactClip = impact;
+    }
 
     protected override void Awake()
     {
@@ -171,8 +201,21 @@ public class GrabbablePhysicsObject : InteractableBase
     {
         lastCameraSyncFrame = Time.frameCount;
 
-        Quaternion targetRot = desktopHoldCamera.transform.rotation * heldLocalRotation;
+        if (useDesktopPoseOverride)
+        {
+            Transform camTf = desktopHoldCamera.transform;
+            Quaternion targetOverrideRot = camTf.rotation * desktopOverrideLocalRot;
+            Vector3 targetOverridePos = camTf.TransformPoint(desktopOverrideLocalPos);
+            transform.SetPositionAndRotation(targetOverridePos, targetOverrideRot);
+            return;
+        }
+
+        Quaternion targetRot = desktopHoldCamera.transform.rotation * heldLocalRotation * desktopVisualRotOffset;
         Vector3 targetPos = ComputeSafeHoldPosition(targetRot, out bool tooCloseToCamera);
+        if (desktopVisualPosOffset.sqrMagnitude > 0.000001f)
+        {
+            targetPos += desktopHoldCamera.transform.TransformDirection(desktopVisualPosOffset);
+        }
 
         if (tooCloseToCamera)
         {
@@ -362,6 +405,9 @@ public class GrabbablePhysicsObject : InteractableBase
     {
         isHeldDesktop = false;
         desktopHoldCamera = null;
+        desktopVisualPosOffset = Vector3.zero;
+        desktopVisualRotOffset = Quaternion.identity;
+        useDesktopPoseOverride = false;
 
         if (xrGrab != null) xrGrab.enabled = true;
 
