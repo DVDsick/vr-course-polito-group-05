@@ -111,6 +111,22 @@ public abstract class InteractableBase : MonoBehaviour, Interactable
         if (interact != null) interactClip = interact;
     }
 
+    public void SetHighlightRenderers(Renderer[] renderers)
+    {
+        if (isHovered)
+        {
+            ApplyHoverVisuals(false);
+        }
+
+        highlightRenderers = renderers;
+        CacheHighlightRenderers();
+
+        if (isHovered)
+        {
+            ApplyHoverVisuals(true);
+        }
+    }
+
     private void CacheHighlightRenderers()
     {
         if (!enableHoverHighlight) return;

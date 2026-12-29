@@ -86,6 +86,8 @@ public class CoffeeCup : MonoBehaviour
     private bool wasHeldDesktopLastFrame;
     private float sipTargetFill = -1f;
     private float nextDrinkSfxTime;
+    private bool isActivelyDrinking;
+    private CupSpillEffect spillEffect;
 
     public float FillAmount => fillAmount;
     public bool IsEmpty => fillAmount <= 0.01f;
@@ -95,6 +97,7 @@ public class CoffeeCup : MonoBehaviour
         ParticleSystem steamParticles,
         AudioClip sipAudioClip,
         AudioClip cupDropImpactClip,
+        AudioClip splashAudioClip,
         UnityEngine.Audio.AudioMixerGroup sfxMixerGroup,
         Action<CoffeeCup> removedCallback)
     {
@@ -124,6 +127,18 @@ public class CoffeeCup : MonoBehaviour
                 cupAudioSource.outputAudioMixerGroup = sfxMixerGroup;
             }
         }
+
+        spillEffect = GetComponent<CupSpillEffect>();
+        if (spillEffect == null) spillEffect = gameObject.AddComponent<CupSpillEffect>();
+        spillEffect.Initialize(
+            fillGetter: () => fillAmount,
+            fillSetter: next => SetFillAmount(next),
+            drinkingCheck: () => isActivelyDrinking || drinkArcProgress > 0.1f,
+            desktopHeldCheck: () => grabbable != null && grabbable.IsHeldDesktop,
+            liquidTransform: liquidTransform,
+            fallbackColor: new Color(0.293f, 0.190f, 0.112f, 1.0f),
+            cupAudio: cupAudioSource,
+            splashAudioClip: splashAudioClip);
 
         SetFillAmount(0f);
         SetGrabbable(false);
@@ -374,6 +389,8 @@ public class CoffeeCup : MonoBehaviour
                 }
             }
         }
+
+        isActivelyDrinking = activelyDraining;
 
         if (activelyDraining && drinkClip != null && cupAudioSource != null && Time.time >= nextDrinkSfxTime)
         {

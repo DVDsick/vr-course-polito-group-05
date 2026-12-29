@@ -84,6 +84,8 @@ public class CoffeeMachineController : MonoBehaviour
     [SerializeField] private AudioClip readyChimeClip;
     [SerializeField] private AudioClip errorBeepClip;
     [SerializeField] private AudioClip cupDrinkClip;
+    [Tooltip("Optional splash SFX when a coffee cup collides or spills.")]
+    [SerializeField] private AudioClip cupSplashClip;
 
     [Header("Cup Management")]
     [SerializeField] private int maxActiveCups = 4;
@@ -350,7 +352,7 @@ public class CoffeeMachineController : MonoBehaviour
         }
 
         Vector3 nichePos = cupSpawnPoint != null ? cupSpawnPoint.position : cupTemplateTransform.position;
-        cupComp.Initialize(nichePos, cupSteam, cupDrinkClip, cupDropClip, sfxMixerGroup, OnCupRemovedFromNiche);
+        cupComp.Initialize(nichePos, cupSteam, cupDrinkClip, cupDropClip, cupSplashClip, sfxMixerGroup, OnCupRemovedFromNiche);
 
         spawnedCups.Add(cupComp);
         return cupComp;

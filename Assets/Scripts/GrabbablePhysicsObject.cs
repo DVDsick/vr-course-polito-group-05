@@ -97,6 +97,37 @@ public class GrabbablePhysicsObject : InteractableBase
         if (impact != null) impactClip = impact;
     }
 
+    /// <summary>
+    /// Programmatically picks up this object into Desktop hold (e.g. when spawned directly from a dispenser).
+    /// </summary>
+    public void PickUpDesktopImmediate()
+    {
+        if (!isHeldDesktop)
+        {
+            PickUpDesktop();
+        }
+    }
+
+    /// <summary>
+    /// Programmatically releases this object from Desktop hold (e.g. when snapping into a dedicated slot).
+    /// </summary>
+    public void ReleaseDesktopHold(bool keepKinematic = false)
+    {
+        if (!isHeldDesktop) return;
+
+        DropAtCurrentPose(Vector3.zero, Vector3.zero);
+        if (keepKinematic && rb != null)
+        {
+            if (!rb.isKinematic)
+            {
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+            }
+            rb.isKinematic = true;
+            rb.useGravity = false;
+        }
+    }
+
     protected override void Awake()
     {
         EnsureConvexColliders();
@@ -152,6 +183,15 @@ public class GrabbablePhysicsObject : InteractableBase
         }
 
         if (Time.frameCount <= holdStartFrame) return;
+
+        // If aiming at a water dispenser tap or tray slot while holding a WaterCup,
+        // let them consume E / Left Click so clicking places the cup instead of tossing/dropping it.
+        if ((WaterDispenserTap.IsAnyHovered || WaterDispenserSlot.IsAnyHovered) &&
+            WaterCup.ActiveDesktopHeldCup != null &&
+            WaterCup.ActiveDesktopHeldCup.gameObject == gameObject)
+        {
+            return;
+        }
 
         bool dropOrPlacePressed =
             (Keyboard.current != null && Keyboard.current[placeOrDropKey].wasPressedThisFrame) ||
@@ -351,8 +391,11 @@ public class GrabbablePhysicsObject : InteractableBase
 
         if (xrGrab != null) xrGrab.enabled = false;
 
-        rb.linearVelocity = Vector3.zero;
-        rb.angularVelocity = Vector3.zero;
+        if (!rb.isKinematic)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
         rb.interpolation = RigidbodyInterpolation.None;
         rb.useGravity = false;
         rb.isKinematic = true;
