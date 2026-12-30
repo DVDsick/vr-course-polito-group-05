@@ -38,11 +38,19 @@ public class GrabbablePhysicsObject : InteractableBase
     [Header("Physics & VR")]
     [SerializeField] private float objectMass = 1.5f;
     [SerializeField] private float vrThrowVelocityScale = 1.5f;
+    [Tooltip("If enabled, rotates the object on grab (both Desktop and VR) so viewerFacingLocalDirection points toward the player.")]
+    [SerializeField] private bool orientFaceTowardViewerOnGrab = false;
+    [Tooltip("Local direction on this object that should face the player's eyes when grabbed (e.g. label normal).")]
+    [SerializeField] private Vector3 viewerFacingLocalDirection = Vector3.forward;
+    [Tooltip("Local up direction of the viewer-facing surface so printed numbers/text stay upright.")]
+    [SerializeField] private Vector3 viewerFacingLocalUp = Vector3.up;
     [SerializeField] private AudioClip grabClip;
+    [SerializeField] [Range(0f, 1f)] private float grabClipVolume = 0.65f;
     [SerializeField] private AudioClip releaseClip;
+    [SerializeField] [Range(0f, 1f)] private float releaseClipVolume = 0.85f;
     [SerializeField] private AudioClip tossClip;
     [SerializeField] private AudioClip impactClip;
-    [SerializeField] private float impactSoundCooldown = 0.2f;
+    [SerializeField] private float impactSoundCooldown = 1.5f;
 
     private float lastImpactSoundTime = -10f;
 
@@ -58,8 +66,11 @@ public class GrabbablePhysicsObject : InteractableBase
     private int lastCameraSyncFrame = -1;
     private float holdElapsed;
     private Vector3 grabStartPos;
+    private Quaternion grabStartLocalRotation = Quaternion.identity;
     private Vector3 heldLocalPosition;
     private Quaternion heldLocalRotation;
+    private Vector3 cachedBoundsCenterLocal;
+    private Transform viewerFacingAttachTransform;
     private Vector3 desktopVisualPosOffset;
     private Quaternion desktopVisualRotOffset = Quaternion.identity;
     private bool useDesktopPoseOverride;
@@ -193,6 +204,15 @@ public class GrabbablePhysicsObject : InteractableBase
             return;
         }
 
+        // If aiming at a parcel shelf slot or row zone while holding a ParcelData,
+        // let them consume E / Left Click so clicking snaps the parcel neatly onto the shelf.
+        if ((ParcelShelfSocket.IsAnyHovered || ParcelShelfRowZone.IsAnyHovered) &&
+            ParcelData.ActiveDesktopHeldParcel != null &&
+            ParcelData.ActiveDesktopHeldParcel.gameObject == gameObject)
+        {
+            return;
+        }
+
         bool dropOrPlacePressed =
             (Keyboard.current != null && Keyboard.current[placeOrDropKey].wasPressedThisFrame) ||
             (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame) ||
@@ -261,7 +281,7 @@ public class GrabbablePhysicsObject : InteractableBase
         {
             transform.SetPositionAndRotation(targetPos, targetRot);
             DropAtCurrentPose(Vector3.zero, Vector3.zero);
-            PlayClip(releaseClip);
+            PlayClip(releaseClip, releaseClipVolume);
             return;
         }
 
@@ -269,9 +289,12 @@ public class GrabbablePhysicsObject : InteractableBase
         {
             holdElapsed += Time.deltaTime;
             float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(holdElapsed / pickupSnapDuration));
+            Quaternion lerpedRot = orientFaceTowardViewerOnGrab
+                ? desktopHoldCamera.transform.rotation * Quaternion.Slerp(grabStartLocalRotation, heldLocalRotation, t) * desktopVisualRotOffset
+                : targetRot;
             Vector3 lerpedPos = Vector3.Lerp(grabStartPos, targetPos, t);
-            lerpedPos = ResolveObstaclePenetration(lerpedPos, targetRot, out _);
-            transform.SetPositionAndRotation(lerpedPos, targetRot);
+            lerpedPos = ResolveObstaclePenetration(lerpedPos, lerpedRot, out _);
+            transform.SetPositionAndRotation(lerpedPos, lerpedRot);
         }
         else
         {
@@ -312,6 +335,7 @@ public class GrabbablePhysicsObject : InteractableBase
         }
         cachedPivotBottomOffset = Mathf.Max(transform.position.y - b.min.y, 0.01f);
         cachedBoundsRadius = Mathf.Max(b.extents.magnitude, 0.1f);
+        cachedBoundsCenterLocal = transform.InverseTransformPoint(b.center);
     }
 
     private void ConfigurePhysics()
@@ -330,7 +354,16 @@ public class GrabbablePhysicsObject : InteractableBase
         xrGrab.movementType = XRBaseInteractable.MovementType.Instantaneous;
         xrGrab.smoothPosition = false;
         xrGrab.smoothRotation = false;
-        xrGrab.useDynamicAttach = true;
+        if (orientFaceTowardViewerOnGrab)
+        {
+            EnsureViewerFacingAttachTransform();
+            xrGrab.useDynamicAttach = false;
+            xrGrab.attachTransform = viewerFacingAttachTransform;
+        }
+        else
+        {
+            xrGrab.useDynamicAttach = true;
+        }
         xrGrab.farAttachMode = InteractableFarAttachMode.Near;
         xrGrab.throwOnDetach = true;
         xrGrab.throwVelocityScale = vrThrowVelocityScale;
@@ -371,7 +404,10 @@ public class GrabbablePhysicsObject : InteractableBase
         grabStartPos = transform.position;
 
         Transform camTf = desktopHoldCamera.transform;
-        heldLocalRotation = Quaternion.Inverse(camTf.rotation) * transform.rotation;
+        grabStartLocalRotation = Quaternion.Inverse(camTf.rotation) * transform.rotation;
+        heldLocalRotation = orientFaceTowardViewerOnGrab
+            ? ComputeViewerFacingLocalRotation()
+            : grabStartLocalRotation;
         Vector3 localPos = camTf.InverseTransformPoint(transform.position);
         float dist = localPos.magnitude;
         if (dist > maxHoldDistance && dist > 0.001f)
@@ -383,8 +419,8 @@ public class GrabbablePhysicsObject : InteractableBase
             localPos.z = minHoldDistance;
         }
         heldLocalPosition = localPos;
-        // Skip pull-in lerp if the object is already within comfortable hold range
-        if (dist <= maxHoldDistance && localPos.z >= minHoldDistance)
+        // Skip pull-in lerp only if already in comfortable range AND no viewer-facing rotation is needed
+        if (!orientFaceTowardViewerOnGrab && dist <= maxHoldDistance && localPos.z >= minHoldDistance)
         {
             holdElapsed = pickupSnapDuration;
         }
@@ -401,7 +437,7 @@ public class GrabbablePhysicsObject : InteractableBase
         rb.isKinematic = true;
 
         SetPlayerCollisionIgnored(true, immediately: true);
-        PlayClip(grabClip);
+        PlayClip(grabClip, grabClipVolume);
     }
 
     private void PlaceOrDropDesktop()
@@ -427,7 +463,7 @@ public class GrabbablePhysicsObject : InteractableBase
         }
 
         DropAtCurrentPose(Vector3.zero, Vector3.zero);
-        PlayClip(releaseClip);
+        PlayClip(releaseClip, releaseClipVolume);
     }
 
     private void TossDesktop()
@@ -441,7 +477,7 @@ public class GrabbablePhysicsObject : InteractableBase
             : Vector3.zero;
 
         DropAtCurrentPose(velocity, spin);
-        PlayClip(tossClip != null ? tossClip : releaseClip);
+        PlayClip(tossClip != null ? tossClip : releaseClip, releaseClipVolume);
     }
 
     private void DropAtCurrentPose(Vector3 releaseVelocity, Vector3 releaseAngularVelocity)
@@ -475,7 +511,7 @@ public class GrabbablePhysicsObject : InteractableBase
             rb.interpolation = RigidbodyInterpolation.None;
         }
         SetPlayerCollisionIgnored(true, immediately: true);
-        PlayClip(grabClip);
+        PlayClip(grabClip, grabClipVolume);
     }
 
     private void OnXRReleased(SelectExitEventArgs _)
@@ -484,7 +520,7 @@ public class GrabbablePhysicsObject : InteractableBase
         {
             rb.interpolation = RigidbodyInterpolation.Interpolate;
         }
-        PlayClip(releaseClip);
+        PlayClip(releaseClip, releaseClipVolume);
         SetPlayerCollisionIgnored(false, immediately: false);
     }
 
@@ -740,16 +776,57 @@ public class GrabbablePhysicsObject : InteractableBase
         return null;
     }
 
+    private Quaternion ComputeViewerFacingLocalRotation()
+    {
+        Vector3 localOut = viewerFacingLocalDirection.sqrMagnitude > 0.0001f
+            ? viewerFacingLocalDirection.normalized
+            : Vector3.forward;
+        Vector3 localUp = viewerFacingLocalUp.sqrMagnitude > 0.0001f
+            ? viewerFacingLocalUp.normalized
+            : Vector3.up;
+
+        // Guard against collinear localOut and localUp
+        if (Mathf.Abs(Vector3.Dot(localOut, localUp)) > 0.99f)
+        {
+            localUp = Mathf.Abs(Vector3.Dot(localOut, Vector3.up)) < 0.99f ? Vector3.up : Vector3.back;
+        }
+
+        Quaternion labelInLocal = Quaternion.LookRotation(localOut, localUp);
+        Quaternion targetInViewerSpace = Quaternion.LookRotation(Vector3.back, Vector3.up);
+        return targetInViewerSpace * Quaternion.Inverse(labelInLocal);
+    }
+
+    private void EnsureViewerFacingAttachTransform()
+    {
+        if (viewerFacingAttachTransform == null)
+        {
+            Transform existing = transform.Find("ViewerFacingAttach");
+            if (existing != null)
+            {
+                viewerFacingAttachTransform = existing;
+            }
+            else
+            {
+                var go = new GameObject("ViewerFacingAttach");
+                viewerFacingAttachTransform = go.transform;
+                viewerFacingAttachTransform.SetParent(transform, false);
+            }
+        }
+
+        viewerFacingAttachTransform.localPosition = cachedBoundsCenterLocal;
+        viewerFacingAttachTransform.localRotation = Quaternion.Inverse(ComputeViewerFacingLocalRotation());
+    }
+
     private void OnCollisionEnter(Collision collision)
     {
         if (isHeldDesktop) return;
         if (Time.time - lastImpactSoundTime < impactSoundCooldown) return;
 
         float impactSpeed = collision.relativeVelocity.magnitude;
-        if (impactSpeed > 1.0f)
+        if (impactSpeed > 1.8f)
         {
             lastImpactSoundTime = Time.time;
-            float volume = Mathf.Lerp(0.15f, 1f, Mathf.InverseLerp(1.0f, 6.0f, impactSpeed));
+            float volume = Mathf.Lerp(0.15f, 1f, Mathf.InverseLerp(1.8f, 6.0f, impactSpeed));
             PlayClip(impactClip, volume);
         }
     }

@@ -17,7 +17,8 @@ A low-poly cartoon post office simulation game where you single-handedly run Cou
 The building (`Post office.fbx`), counters, desks, shelves, parcel boxes, safe, and other props were modeled in Blender by the team. The assets and packages below are not handmade:
 
 ### External 3D Assets
-- **Desk aloe plant (`DeskAloe.fbx`)**: free model from [Sketchfab](https://sketchfab.com/).
+- **Desk aloe plant (`Assets/Models/Plants/DeskAloe.fbx`)**: free model from [Sketchfab](https://sketchfab.com/).
+- **Office potted palm (`Assets/Models/Plants/PlantOffice.fbx`)**: free model from [Sketchfab](https://sketchfab.com/) (placed in the boss office and main hall; soil mesh normals inverted into `Assets/FlippedMeshes/PlantOffice_Soil_Flipped.asset`).
 
 ### External Fonts
 - **Pixelzone (`Assets/Fonts/Pixelzone.ttf`)**: free font from [1001 Fonts](https://www.1001fonts.com/pixelzone-font.html) (CC0 1.0 Universal), used for the coffee machine digital display and the safe LCD (`Assets/Fonts/CoffeeDisplay_Pixelzone.asset`).
@@ -56,7 +57,9 @@ Generated through Blender and texture scripts written with Gemini and Claude:
 ### XR Interaction Toolkit interactions
 | Object | Interaction used | What happens |
 | --- | --- | --- |
-| `box` (`pacchispessore`, warehouse) & `DeskAloe` (counter plant) | `XRGrabInteractable` (`GrabbablePhysicsObject`, `Instantaneous`, `Dynamic Attach`, `FarAttachMode.Near`) | Pulls the object to your hand on grab, follows your movement, and lets you place or throw it with physics (Desktop: `E` / Left-Click to grab, `E` / Right-Click to place, `G` / Left-Click to throw). |
+| 10 numbered parcels (`Parcel_067_Palla` .. `Parcel_940_Prisma`, warehouse) & `DeskAloe` (counter plant) | `XRGrabInteractable` (`GrabbablePhysicsObject`, `ParcelData`, `Instantaneous`, `Dynamic Attach`, `FarAttachMode.Near`) | Pulls the object to your hand on grab, follows your movement, and lets you place or throw it with physics (Desktop: `E` / Left-Click to grab, `E` / Right-Click to place, `G` / Left-Click to throw). Each parcel has a fixed 3-digit code printed on its label texture matching one of the 4 shelf ranges (`0–249`, `250–499`, `500–749`, `750–999`). |
+| `nastro_trasportatore` (`Conveyor_Button`, `Conveyor_LED`, `Conveyor_Rollers`, `Conveyor_Curtain`, warehouse) | `XRSimpleInteractable` (`ConveyorController`, `ConveyorButton`, `ConveyorCurtain`) | Interactive parcel roller conveyor: press the power button (animated push + green/red emissive LED) to smoothly spin up/down the 15 rollers, spawn the 10 numbered parcel prefabs behind a flexible PVC strip curtain, and transport them smoothly to the end stop. |
+| `Scaffale` (`scaffale_incoming`) & `Scaffale (1)` (`scaffale_outgoing`, warehouse) | `XRSimpleInteractable` + `XRSocketInteractor` (`ParcelShelfSocket`, `ParcelShelfRowZone`, `ShelfManager`) | 4-tier numbered sorting racks (`0–249`, `250–499`, `500–749`, `750–999`, 32 slots total): aiming or holding a parcel near a shelf row previews a green (valid) or red (wrong) ghost silhouette and snaps the parcel flush onto the shelf surface on release/click. |
 | `Sedia_Op` (x4), `sedia_cafe1`-`4`, `Sedia_capo` (Chairs) | `XRSimpleInteractable` (`ChairSeat`) | Moves the player onto the seat facing forward, lowers eye height, clamps desktop head yaw to `-90°..+90°`, and stands back up in a clear spot when moving/jumping (`WASD` / `Space` / Left Stick / `A` / `B`) or selecting the chair again. |
 | `cassettiera_chiusa` (`Cassetto_1`, `Cassetto_2`, `Cassetto_3`) | `XRSimpleInteractable` (`CabinetDrawerController` + `CabinetDrawer`) | Groups each drawer and handle under a pivot and slides the drawer open or closed when selected. |
 | `Safe_Wall_Body` (`Safe_Numpad_Panel`, `Safe_Rotary_Handle`, `Safe_Door`, back office) | `XRSimpleInteractable` (`SafeController`, `SafeKeypadButton`, `SafeRotaryHandle`, `SafeDoorInteractable`) | Working PIN safe: press the 0-9 / `✕` / `✓` keys with live World Space TMP LCD output (`ERR` / `OPEN`), unlock with **`1234`** + `✓`, turn `Safe_Rotary_Handle` past the threshold to open `Safe_Door`, then select `Safe_Door` to close it and turn the handle back to lock. |
@@ -79,7 +82,9 @@ Generated through Blender and texture scripts written with Gemini and Claude:
 ### Audio on interactions
 | Interaction (object) | Sound | Mixer group |
 | --- | --- | --- |
-| `box` (warehouse parcel) | Cardboard grab and velocity-scaled collision thud | `SFX` |
+| 10 numbered parcels (`Parcel_067_Palla` .. `Parcel_940_Prisma`, warehouse) | Cardboard grab, release, and velocity-scaled collision thud (`caduta_pacco.mp3`, `1.5 s` cooldown, `> 1.8 m/s`) | `SFX` |
+| `nastro_trasportatore` (`ConveyorController`, `ConveyorButton`) | Power button click (`heavy_plastic_switch_press.wav`) and looping roller sound with smooth spin-up/spin-down volume & pitch fade (`roller_conveyor.wav`) | `SFX` |
+| `Scaffale` / `Scaffale (1)` (`ParcelShelfSocket`, `Shelf_Audio`) | Metal rack parcel placement hit (`box_slide_metal_rack_place.wav`) | `SFX` |
 | `DeskAloe` (counter plant) | Ceramic pot pickup and velocity-scaled impact sound | `SFX` |
 | `sedia_cafe1`-`4`, `Sedia_capo`, `Sedia_Operatore_1`-`4_Pivot` (Chairs) | Chair squeak on sitting down and standing up | `SFX` |
 | `cassettiera_chiusa` (`Cassetto_1`-`3`) | Drawer slide open and close sound | `SFX` |
@@ -91,10 +96,10 @@ Generated through Blender and texture scripts written with Gemini and Claude:
 | Player locomotion (`PlayerFootsteps`) | Wood footstep loop paced to movement speed | `SFX` |
 
 ### Physics behavior
-- **What it is:** Dynamic rigidbody grabbing, dropping, throwing, falling, and velocity-scaled collision impacts.
-- **Where it lives:** `box` (warehouse) and `DeskAloe` (counter) in `Assets/Scenes/A2-Environment.unity`.
-- **Linked to an interaction?** Yes - linked to the VR (`XRGrabInteractable`) and Desktop (`DesktopRaycaster` + `GrabbablePhysicsObject`) grab/drop/throw interaction.
-- **How to see it:** Grab `DeskAloe` on the counter or `box` in the warehouse, then drop or throw it (`LT/RT` in VR; `E` / Left-Click to grab, `G` / Left-Click to throw, `E` / Right-Click to drop in Desktop mode).
+- **What it is:** Dynamic rigidbody grabbing, dropping, throwing, falling, velocity-scaled collision impacts, roller conveyor transport, and reactive PVC strip curtain deflection.
+- **Where it lives:** The 10 numbered parcel prefabs (`Assets/Prefab/Parcels/`), `nastro_trasportatore`, and `DeskAloe` (counter) in `Assets/Scenes/A2-Environment.unity`.
+- **Linked to an interaction?** Yes - linked to the VR (`XRGrabInteractable`) and Desktop (`DesktopRaycaster` + `GrabbablePhysicsObject`) grab/drop/throw interaction, the conveyor power button (`ConveyorController`), and the numbered sorting shelves (`ParcelShelfSocket`).
+- **How to see it:** Turn on the conveyor in the warehouse to watch parcels push through the PVC curtain and roll forward, grab a parcel or `DeskAloe` on the counter, then sort it onto its matching shelf tier or throw it (`LT/RT` in VR; `E` / Left-Click to grab, `G` / Left-Click to throw, `E` / Right-Click to drop in Desktop mode).
 
 ### Sequenced animation (at least two chained steps)
 - **What it is:** Multi-step PIN safe unlocking and opening sequence (plus reverse closing and re-locking).

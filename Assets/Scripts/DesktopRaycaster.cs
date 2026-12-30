@@ -21,6 +21,10 @@ public class DesktopRaycaster : MonoBehaviour
 
     private Interactable currentTarget;
 
+    /// <summary>Ultimo punto colpito dal raycast centrale (usato da ParcelShelfRowZone per scegliere lo slot più vicino).</summary>
+    public static Vector3 LastHitPoint { get; private set; }
+    public static bool HasValidHit { get; private set; }
+
     private void Awake()
     {
         if (desktopCamera == null)
@@ -52,14 +56,32 @@ public class DesktopRaycaster : MonoBehaviour
     {
         Ray ray = desktopCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         Interactable nextTarget = null;
+        HasValidHit = false;
 
-        if (Physics.Raycast(ray, out RaycastHit hit, interactDistance, interactableLayers, QueryTriggerInteraction.Ignore))
+        RaycastHit[] hits = Physics.RaycastAll(ray, interactDistance, interactableLayers, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+        for (int i = 0; i < hits.Length; i++)
         {
-            Interactable candidate = hit.collider.GetComponentInParent<Interactable>();
+            Collider col = hits[i].collider;
+            if (col == null) continue;
+
+            // Ignora l'oggetto attualmente tenuto in mano su Desktop così non blocca il mirino sugli slot o pulsanti
+            GrabbablePhysicsObject heldGrabbable = col.GetComponentInParent<GrabbablePhysicsObject>();
+            if (heldGrabbable != null && heldGrabbable.IsHeldDesktop)
+            {
+                continue;
+            }
+
+            LastHitPoint = hits[i].point;
+            HasValidHit = true;
+
+            Interactable candidate = col.GetComponentInParent<Interactable>();
             if (candidate != null && candidate.CanInteract)
             {
                 nextTarget = candidate;
             }
+            break;
         }
 
         if (!ReferenceEquals(nextTarget, currentTarget))
