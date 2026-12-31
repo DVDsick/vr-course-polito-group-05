@@ -24,16 +24,26 @@ public abstract class InteractableBase : MonoBehaviour, Interactable
     [SerializeField] private Color alternateHoverEmissionColor = new Color(0.08f, 0.22f, 0.40f, 1f);
     [Tooltip("Optional explicit renderers to highlight. Auto-discovers child Renderers when empty.")]
     [SerializeField] private Renderer[] highlightRenderers;
+    [Tooltip("Optional material name filter. When set, only submesh slots whose material name contains this string are highlighted.")]
+    [SerializeField] private string highlightMaterialName;
 
     [Header("Optional Audio Feedback")]
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip hoverClip;
     [SerializeField] private AudioClip interactClip;
 
+    private struct HighlightTarget
+    {
+        public Renderer renderer;
+        public int materialIndex; // -1 = entire renderer
+        public Color baseColor;
+        public int baseColorPropertyId;
+        public bool hasEmission;
+    }
+
     private XRBaseInteractable xrInteractable;
     private MaterialPropertyBlock propertyBlock;
-    private Color[] baseColors;
-    private int[] baseColorPropertyIds;
+    private HighlightTarget[] highlightTargets;
     private bool isHovered;
 
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -137,61 +147,102 @@ public abstract class InteractableBase : MonoBehaviour, Interactable
         }
 
         propertyBlock = new MaterialPropertyBlock();
-        baseColors = new Color[highlightRenderers.Length];
-        baseColorPropertyIds = new int[highlightRenderers.Length];
-
-        for (int i = 0; i < highlightRenderers.Length; i++)
-        {
-            Renderer rend = highlightRenderers[i];
-            if (rend == null || rend.sharedMaterial == null) continue;
-
-            Material mat = rend.sharedMaterial;
-            if (mat.HasProperty(BaseColorId))
-            {
-                baseColorPropertyIds[i] = BaseColorId;
-                baseColors[i] = mat.GetColor(BaseColorId);
-            }
-            else if (mat.HasProperty(LegacyColorId))
-            {
-                baseColorPropertyIds[i] = LegacyColorId;
-                baseColors[i] = mat.GetColor(LegacyColorId);
-            }
-        }
-    }
-
-    private void ApplyHoverVisuals(bool hovered)
-    {
-        if (!enableHoverHighlight || highlightRenderers == null || propertyBlock == null) return;
+        bool filterByMaterial = !string.IsNullOrWhiteSpace(highlightMaterialName);
+        var targets = new System.Collections.Generic.List<HighlightTarget>(highlightRenderers.Length);
 
         for (int i = 0; i < highlightRenderers.Length; i++)
         {
             Renderer rend = highlightRenderers[i];
             if (rend == null) continue;
 
-            if (!hovered)
+            if (!filterByMaterial)
             {
-                rend.SetPropertyBlock(null);
+                Material mat = rend.sharedMaterial;
+                if (mat == null) continue;
+                targets.Add(CreateHighlightTarget(rend, -1, mat));
                 continue;
             }
 
-            rend.GetPropertyBlock(propertyBlock);
-            bool useAlternate = autoContrastPalette && ShouldUseAlternateColor(baseColors[i]);
+            Material[] mats = rend.sharedMaterials;
+            for (int m = 0; m < mats.Length; m++)
+            {
+                Material mat = mats[m];
+                if (mat == null) continue;
+                if (mat.name.IndexOf(highlightMaterialName, System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    targets.Add(CreateHighlightTarget(rend, m, mat));
+                }
+            }
+        }
+
+        highlightTargets = targets.ToArray();
+    }
+
+    private static HighlightTarget CreateHighlightTarget(Renderer rend, int materialIndex, Material mat)
+    {
+        HighlightTarget target = new HighlightTarget
+        {
+            renderer = rend,
+            materialIndex = materialIndex,
+            hasEmission = mat.HasProperty(EmissionColorId)
+        };
+
+        if (mat.HasProperty(BaseColorId))
+        {
+            target.baseColorPropertyId = BaseColorId;
+            target.baseColor = mat.GetColor(BaseColorId);
+        }
+        else if (mat.HasProperty(LegacyColorId))
+        {
+            target.baseColorPropertyId = LegacyColorId;
+            target.baseColor = mat.GetColor(LegacyColorId);
+        }
+
+        return target;
+    }
+
+    private void ApplyHoverVisuals(bool hovered)
+    {
+        if (!enableHoverHighlight || highlightTargets == null || propertyBlock == null) return;
+
+        for (int i = 0; i < highlightTargets.Length; i++)
+        {
+            HighlightTarget target = highlightTargets[i];
+            if (target.renderer == null) continue;
+
+            if (!hovered)
+            {
+                if (target.materialIndex >= 0)
+                    target.renderer.SetPropertyBlock(null, target.materialIndex);
+                else
+                    target.renderer.SetPropertyBlock(null);
+                continue;
+            }
+
+            if (target.materialIndex >= 0)
+                target.renderer.GetPropertyBlock(propertyBlock, target.materialIndex);
+            else
+                target.renderer.GetPropertyBlock(propertyBlock);
+
+            bool useAlternate = autoContrastPalette && ShouldUseAlternateColor(target.baseColor);
             Color activeTint = useAlternate ? alternateHoverTintColor : hoverTintColor;
             Color activeEmission = useAlternate ? alternateHoverEmissionColor : hoverEmissionColor;
 
-            int propId = baseColorPropertyIds[i];
-            if (propId != 0)
+            if (target.baseColorPropertyId != 0)
             {
-                Color blended = Color.Lerp(baseColors[i], activeTint, hoverTintStrength);
-                propertyBlock.SetColor(propId, blended);
+                Color blended = Color.Lerp(target.baseColor, activeTint, hoverTintStrength);
+                propertyBlock.SetColor(target.baseColorPropertyId, blended);
             }
 
-            if (rend.sharedMaterial != null && rend.sharedMaterial.HasProperty(EmissionColorId))
+            if (target.hasEmission)
             {
                 propertyBlock.SetColor(EmissionColorId, activeEmission);
             }
 
-            rend.SetPropertyBlock(propertyBlock);
+            if (target.materialIndex >= 0)
+                target.renderer.SetPropertyBlock(propertyBlock, target.materialIndex);
+            else
+                target.renderer.SetPropertyBlock(propertyBlock);
         }
     }
 

@@ -3,7 +3,27 @@ guid: d761327cd4c19314b9553db304d796cd
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Panca_Grigio
+    second: {fileID: 2100000, guid: 684c7748c719e0010b22df7d81629af6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Panca_Piedini
+    second: {fileID: 2100000, guid: 802cb89a622c42ffb28b25f39d2b5488, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Panca_BluSeduta
+    second: {fileID: 2100000, guid: a142647732b246fd3d685dba2dea0605, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Panca_Antracite
+    second: {fileID: 2100000, guid: 0266dee5e65005c745b4c447ba52f20e, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

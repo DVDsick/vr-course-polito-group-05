@@ -211,7 +211,78 @@ public class CabinetDrawerController : MonoBehaviour
             }
         }
 
-        return searchRoot.forward;
+        // Consolidated Blender FBXs (e.g. scrivania_OP, bancone Sportello3 drawers) may embed the
+        // handle as a submesh with material name containing "Maniglia" instead of a separate GameObject.
+        if (TryGetMaterialSubmeshOutwardXZ(searchRoot, "Maniglia", out Vector3 matOutward))
+        {
+            return matOutward;
+        }
+
+        // Never slide drawers vertically when the FBX root is rotated -90° around X (Blender export).
+        Vector3 horizForward = searchRoot.forward;
+        horizForward.y = 0f;
+        if (horizForward.sqrMagnitude < 0.01f)
+        {
+            horizForward = -searchRoot.up;
+            horizForward.y = 0f;
+        }
+
+        if (horizForward.sqrMagnitude > 0.0001f)
+        {
+            return Mathf.Abs(horizForward.x) >= Mathf.Abs(horizForward.z)
+                ? new Vector3(Mathf.Sign(horizForward.x), 0f, 0f)
+                : new Vector3(0f, 0f, Mathf.Sign(horizForward.z));
+        }
+
+        return Vector3.forward;
+    }
+
+    private bool TryGetMaterialSubmeshOutwardXZ(Transform searchRoot, string materialNameContains, out Vector3 outwardXZ)
+    {
+        outwardXZ = Vector3.zero;
+        Vector3 handleSum = Vector3.zero;
+        int handleCount = 0;
+        Vector3 bodySum = Vector3.zero;
+        int bodyCount = 0;
+
+        foreach (MeshFilter mf in searchRoot.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
+            if (FindMatchingDrawerKey(mf.name) == null) continue;
+
+            MeshRenderer mr = mf.GetComponent<MeshRenderer>();
+            if (mr == null) continue;
+
+            Mesh mesh = mf.sharedMesh;
+            Material[] mats = mr.sharedMaterials;
+            Vector3[] verts = mesh.vertices;
+
+            for (int s = 0; s < mesh.subMeshCount && s < mats.Length; s++)
+            {
+                if (mats[s] == null) continue;
+                int[] tris = mesh.GetTriangles(s);
+                if (tris == null || tris.Length == 0) continue;
+
+                bool isHandle = mats[s].name.IndexOf(materialNameContains, StringComparison.OrdinalIgnoreCase) >= 0;
+                for (int i = 0; i < tris.Length; i++)
+                {
+                    Vector3 ws = mf.transform.TransformPoint(verts[tris[i]]);
+                    if (isHandle) { handleSum += ws; handleCount++; }
+                    else { bodySum += ws; bodyCount++; }
+                }
+            }
+        }
+
+        if (handleCount == 0 || bodyCount == 0) return false;
+
+        Vector3 delta = (handleSum / handleCount) - (bodySum / bodyCount);
+        delta.y = 0f;
+        if (delta.sqrMagnitude < 0.0001f) return false;
+
+        outwardXZ = Mathf.Abs(delta.x) >= Mathf.Abs(delta.z)
+            ? new Vector3(Mathf.Sign(delta.x), 0f, 0f)
+            : new Vector3(0f, 0f, Mathf.Sign(delta.z));
+        return true;
     }
 
     private float ComputeDrawerTravelDistance(Transform pivot, Vector3 outwardDir)

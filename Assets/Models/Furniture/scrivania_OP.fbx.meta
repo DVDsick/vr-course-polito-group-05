@@ -3,7 +3,32 @@ guid: 77b5d79046b5eea6aa3f272ab65db70c
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Ufficio_Legno
+    second: {fileID: 2100000, guid: 94cd53d27e187cfc109eae9faaa935a7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Ufficio_Antracite
+    second: {fileID: 2100000, guid: 5100c6bdb8acdd0031d01fc44108771f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Ufficio_Maniglia
+    second: {fileID: 2100000, guid: bb61d602a1c664f0e944f569c1892b2a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Ufficio_InternoScuro
+    second: {fileID: 2100000, guid: 9fb5a65d0059727b74d53bf2ebd5cb6a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Ufficio_LegnoScuro
+    second: {fileID: 2100000, guid: ca6425edada3b86936eb249e06f2601a, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

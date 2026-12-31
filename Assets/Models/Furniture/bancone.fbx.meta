@@ -3,7 +3,92 @@ guid: 4e6474f06e41d56b9a078e66c7524f33
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Bancone_Antracite
+    second: {fileID: 2100000, guid: 45f00641f35a0844bd2d154a3df9698f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Bancone_Arancione
+    second: {fileID: 2100000, guid: 7b5b0ffc52bb956191b46f1085bb97d5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Bancone_BluAccento
+    second: {fileID: 2100000, guid: 009fedb20efa79dae2321e6973c2a8cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Bancone_GialloAccento
+    second: {fileID: 2100000, guid: c41752eb22e47efc01dd10996ca94999, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Bancone_Grigio
+    second: {fileID: 2100000, guid: 8215f0b86d7bd59fca2b19c1d5d2e95d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Bancone_GrigioChiaro
+    second: {fileID: 2100000, guid: 58c75e97570ba04c2892c90505d46c28, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Bancone_InternoScuro
+    second: {fileID: 2100000, guid: ae62921b152c42632ecbabf414c631ee, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Bancone_Legno
+    second: {fileID: 2100000, guid: 35a8a8e80463dfee2801ab9202d742b9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Bancone_LegnoScuro
+    second: {fileID: 2100000, guid: b56d3a963313b27db3339f50be070ae8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Bancone_Maniglia
+    second: {fileID: 2100000, guid: 5ad7d4a6fda2bef64e2cb4b0fdfc267f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Bancone_SediaTessuto
+    second: {fileID: 2100000, guid: d5aea05dd2c4ba8bdb773c59f5eeefe9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Bancone_Vetro
+    second: {fileID: 2100000, guid: e475cc4d1804e2fa8528c73a96a9a018, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Insegna_1
+    second: {fileID: 2100000, guid: b626805c0367905d4fae04c1e10bd482, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Insegna_2
+    second: {fileID: 2100000, guid: 0941162cd7f6c6b58e6c99b1441c9795, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Insegna_3
+    second: {fileID: 2100000, guid: 8e47d4df60b6e93170b58b4667db6dbf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Insegna_4
+    second: {fileID: 2100000, guid: cfc797549cfe1fa220bd2c545dc4fc29, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Insegna_Parcels
+    second: {fileID: 2100000, guid: 24308efd11fcc128f29192ebc3aecaf7, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -31,7 +116,7 @@ ModelImporter:
     extraExposedTransformPaths: []
     extraUserProperties: []
     clipAnimations: []
-    isReadable: 0
+    isReadable: 1
   meshes:
     lODScreenPercentages: []
     globalScale: 1

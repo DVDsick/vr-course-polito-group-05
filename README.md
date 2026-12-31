@@ -37,7 +37,7 @@ The building (`Post office.fbx`), counters, desks, shelves, parcel boxes, safe, 
 Generated through Blender and texture scripts written with Gemini and Claude:
 - Ticket dispenser (`ticket_despenser.fbx`)
 - Printer (`Stampante.fbx`)
-- Drawers (`cassettiera_chiusa.fbx`, `cassettiera_aperta.fbx`)
+- Back-wall office furniture (`armadio_scorrevole_alto.fbx`, `mobile_scorrevole_basso.fbx`, `mobile_stampante.fbx`, `scaffale_ufficio.fbx`)
 - Coffee machine (`distributore_caffe_v2.fbx`)
 - Chairs (`sedia_operatore.fbx`, `sedia_cafe_fix.fbx`, `sedia_capo.fbx`, `sedie_filafbx.fbx`)
 - Wall texture (`Poste_LowPoly_*`)
@@ -50,7 +50,7 @@ Generated through Blender and texture scripts written with Gemini and Claude:
 
 ### Four decisions
 - **Sensor:** `NearFarInteractor` from the XR Interaction Toolkit (near grab + far ray) on both VR hands, plus a center-screen `Physics.Raycast` (`DesktopRaycaster`) in desktop mode. Ray + near grab works for both small props and larger furniture without cluttered trigger volumes.
-- **Signifier:** Hover tint and light emission applied through `MaterialPropertyBlock` in `InteractableBase` (triggered by both XRI hover and the desktop raycast), plus `[   ]` brackets around the crosshair in desktop mode. Only interactable objects show the cue.
+- **Signifier:** Hover tint and light emission applied through `MaterialPropertyBlock` in `InteractableBase` (triggered by both XRI hover and the desktop raycast, with optional per-material submesh filtering via `highlightMaterialName` so only the handle highlights on multi-material meshes like the counter gates), plus `[   ]` brackets around the crosshair in desktop mode. Only interactable objects show the cue.
 - **Contract:** `Interactable` interface and abstract `InteractableBase` class (`Assets/Scripts/Interactable.cs`, `Assets/Scripts/InteractableBase.cs`), which hook into `XRBaseInteractable` events and keep the sensing code independent of specific object types.
 - **Feedback:** Each object's movement or state change is visible on its own (picking up and throwing boxes/plants, drawers sliding out, sitting down on chairs, safe LCD text with red/green status and handle/door movement, doors swinging). `InteractableBase` and the interactable scripts also expose audio clip slots.
 
@@ -61,11 +61,11 @@ Generated through Blender and texture scripts written with Gemini and Claude:
 | `nastro_trasportatore` (`Conveyor_Button`, `Conveyor_LED`, `Conveyor_Rollers`, `Conveyor_Curtain`, warehouse) | `XRSimpleInteractable` (`ConveyorController`, `ConveyorButton`, `ConveyorCurtain`) | Interactive parcel roller conveyor: press the power button (animated push + green/red emissive LED) to smoothly spin up/down the 15 rollers, spawn the 10 numbered parcel prefabs behind a flexible PVC strip curtain, and transport them smoothly to the end stop. |
 | `Scaffale` (`scaffale_incoming`) & `Scaffale (1)` (`scaffale_outgoing`, warehouse) | `XRSimpleInteractable` + `XRSocketInteractor` (`ParcelShelfSocket`, `ParcelShelfRowZone`, `ShelfManager`) | 4-tier numbered sorting racks (`0–249`, `250–499`, `500–749`, `750–999`, 32 slots total): aiming or holding a parcel near a shelf row previews a green (valid) or red (wrong) ghost silhouette and snaps the parcel flush onto the shelf surface on release/click. |
 | `Sedia_Op` (x4), `sedia_cafe1`-`4`, `Sedia_capo` (Chairs) | `XRSimpleInteractable` (`ChairSeat`) | Moves the player onto the seat facing forward, lowers eye height, clamps desktop head yaw to `-90°..+90°`, and stands back up in a clear spot when moving/jumping (`WASD` / `Space` / Left Stick / `A` / `B`) or selecting the chair again. |
-| `cassettiera_chiusa` (`Cassetto_1`, `Cassetto_2`, `Cassetto_3`) | `XRSimpleInteractable` (`CabinetDrawerController` + `CabinetDrawer`) | Groups each drawer and handle under a pivot and slides the drawer open or closed when selected. |
+| `bancone` (`Sportello3_Cassettiera_DX/SX`, 6 drawers) & `Scrivania_capo` (`scrivania_OP.fbx`) | `XRSimpleInteractable` (`CabinetDrawerController` + `CabinetDrawer`) | Groups each drawer and handle under a pivot and slides the drawer open or closed when selected. |
 | `Safe_Wall_Body` (`Safe_Numpad_Panel`, `Safe_Rotary_Handle`, `Safe_Door`, back office) | `XRSimpleInteractable` (`SafeController`, `SafeKeypadButton`, `SafeRotaryHandle`, `SafeDoorInteractable`) | Working PIN safe: press the 0-9 / `✕` / `✓` keys with live World Space TMP LCD output (`ERR` / `OPEN`), unlock with **`1234`** + `✓`, turn `Safe_Rotary_Handle` past the threshold to open `Safe_Door`, then select `Safe_Door` to close it and turn the handle back to lock. |
 | `distributore_caffe_v2` (`CoffeeMachine_Button`, `CoffeeMachine_Cup`, back office) | `XRSimpleInteractable` + `XRGrabInteractable` (`CoffeeMachineController`, `CoffeeMachineButton`, `CoffeeCup`, `GrabbablePhysicsObject`) | Interactive coffee vending machine: press the red button to drop a cup into the open niche, pour coffee with tapering stream, 3D low-poly steam cubes, blinking LED, and live English LCD display (`READY` / `BREWING...` / `COFFEE READY`), then grab the cup and drink it (**`F`** on Desktop or bring to mouth in VR) with a dynamic gravity-leveled liquid mesh and impact/tilt coffee splashes (`CupSpillEffect`). |
 | `water_dispenser` (`WaterDispenser_CupStack`, `WaterDispenser_Tap_Cold/Hot`, `CupSlot_Cold/Hot`, back office) | `XRSimpleInteractable` + `XRGrabInteractable` (`WaterDispenserController`, `WaterDispenserCupStack`, `WaterDispenserTap`, `WaterDispenserSlot`, `WaterCup`, `CupSpillEffect`, `GrabbablePhysicsObject`) | Interactive cold/hot water dispenser: grab cups from a finite side stack (12 cups), snap a cup under the Cold or Hot tap (by clicking the tray slot or tap on Desktop, releasing near the tray in VR, or holding it in-hand under the stream in VR), hold the tap lever to pour proportionally while the upper jug level drains (10-cup capacity) with hot steam, tray/overflow splashes, drinkable cups (**`F`** / VR mouth), and impact/tilt water splashes. |
-| Office door handles (`DoorHandle` -> `HingedDoor`) *(extra navigation)* | `XRSimpleInteractable` (`DoorHandle` + `HingedDoor`) | Extra navigation between rooms (not counted among the required non-door interactions): selecting the handle swings the door open or closed. |
+| Office doors & counter access gates (`DoorHandle` -> `HingedDoor`, `Sportello_Accesso_DX/SX_Pivot`) *(extra navigation)* | `XRSimpleInteractable` (`DoorHandle` + `HingedDoor`) | Extra navigation between rooms and behind the counter (not counted among the required non-door interactions): selecting swings the door open or closed (`±82°` non-clipping swing and handle-only hover highlight on `Mat_Bancone_Maniglia` for the counter gates). |
 
 ### Notes for the reviewer
 - Open `Assets/Scenes/A3-Interaction.unity` and press **Play**. `A2-Environment` and `A2-Lighting` load automatically and the scene starts in **VR + XR Interaction Simulator** mode (no headset needed).
@@ -87,11 +87,11 @@ Generated through Blender and texture scripts written with Gemini and Claude:
 | `Scaffale` / `Scaffale (1)` (`ParcelShelfSocket`, `Shelf_Audio`) | Metal rack parcel placement hit (`box_slide_metal_rack_place.wav`) | `SFX` |
 | `DeskAloe` (counter plant) | Ceramic pot pickup and velocity-scaled impact sound | `SFX` |
 | `sedia_cafe1`-`4`, `Sedia_capo`, `Sedia_Operatore_1`-`4_Pivot` (Chairs) | Chair squeak on sitting down and standing up | `SFX` |
-| `cassettiera_chiusa` (`Cassetto_1`-`3`) | Drawer slide open and close sound | `SFX` |
+| `bancone` (`Sportello3_Cassettiera_DX/SX`) & `Scrivania_capo` | Drawer slide open and close sound | `SFX` |
 | `Safe_Wall_Body` (`SafePuzzleController`) | Keypad beep, PIN accepted chime, PIN/locked error beep, handle turn & re-lock click, safe door open & close | `SFX` |
 | `distributore_caffe_v2` (`CoffeeMachineController`, `CoffeeCup`, `CupSpillEffect`) | Button press beep, cup drop/release/impact, coffee brewing, ready chime, error beep (`TAKE CUP`), drinking sip, liquid splash on impact/spill | `SFX` |
 | `water_dispenser` (`WaterDispenserController`, `WaterCup`, `CupSpillEffect`) | Tap lever click, looping water pouring (trimmed & normalized), cup pickup/drop/impact, drinking sip, liquid splash on overflow/impact/spill | `SFX` |
-| Office doors & counter access gates (`Door`, `Door.001`, `Sportello_Accesso_DX/SX_HingePivot`) | Door open and close sound | `SFX` |
+| Office doors & counter access gates (`Door`, `Door.001`, `Sportello_Accesso_DX/SX_Pivot`) | Door open and close sound | `SFX` |
 | Entrance sliding door (`Window.R.005`) | Automatic sliding glass door sound | `SFX` |
 | Player locomotion (`PlayerFootsteps`) | Wood footstep loop paced to movement speed | `SFX` |
 
